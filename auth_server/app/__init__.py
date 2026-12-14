@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_mail import Mail
 from flask_cors import CORS
+from flask_wtf.csrf import generate_csrf
 import sys
 import os
 import time
@@ -121,7 +122,8 @@ def create_app():
             current_year=time.strftime('%Y'),
             TURNSTILE_SITE_KEY=app.config.get('TURNSTILE_SITE_KEY'),
             TURNSTILE_ENABLED=app.config.get('TURNSTILE_ENABLED', False),
-            TURNSTILE_SIZE=app.config.get('TURNSTILE_SIZE', 'invisible')
+            TURNSTILE_SIZE=app.config.get('TURNSTILE_SIZE', 'invisible'),
+            csrf_token=generate_csrf
         )
     
     # Add security headers to all responses

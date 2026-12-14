@@ -12,6 +12,7 @@
 </div>
 
 <form method="POST">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="form-group">
     <label for="mfa-code" class="sr-only">Verification Code</label>
     <input type="text"

@@ -198,8 +198,7 @@ def check_rate_limit(identifier, action_type, max_attempts=5, window_minutes=15)
     # Count attempts for this action type and identifier
     attempts = LoginAttempt.query.filter_by(
         ip_address=identifier,
-        username_attempted=action_type,  # Repurpose this field for action type
-        success=False
+        username_attempted=action_type  # Repurpose this field for action type
     ).filter(LoginAttempt.timestamp >= since).count()
     
     return attempts >= max_attempts

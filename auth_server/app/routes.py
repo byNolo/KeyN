@@ -4,8 +4,10 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from .models import User, RefreshToken, ClientApplication, DataScope, UserAuthorization, PasskeyCredential, MFASecret, MFABackupCode, MFATrustedDevice
 from .forms import LoginForm, RegisterForm, ForgotPasswordForm, ForgotUsernameForm, ProfileForm, ChangePasswordForm, ProfileCompletionForm, ChangeEmailForm
 from flask_wtf import FlaskForm
+from flask_wtf.csrf import validate_csrf
 from wtforms import PasswordField, SubmitField
-from wtforms.validators import DataRequired, EqualTo
+from wtforms.validators import DataRequired, EqualTo, ValidationError
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from . import db, login_manager
 from .security_utils import (
     get_real_ip, generate_device_fingerprint, is_ip_banned, is_device_banned,
@@ -40,6 +42,14 @@ auth_bp = Blueprint("auth", __name__)
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
+
+def _append_query_params(url, params):
+    """Safely append query parameters to a validated redirect URL."""
+    parts = urlsplit(url)
+    existing = parse_qsl(parts.query, keep_blank_values=True)
+    merged = existing + [(k, v) for k, v in params.items() if v is not None]
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(merged), parts.fragment))
+
 
 def get_post_auth_redirect(user, redirect_url=None):
     """Return the destination after login/verification, preserving profile completion."""
@@ -104,6 +114,7 @@ def login():
                 else:
                     # Require MFA verification
                     session['mfa_pending_user_id'] = user.id
+                    session['mfa_failed_attempts'] = 0
                     # Store redirect URL if provided
                     redirect_url = validate_redirect_url(request.args.get("redirect"))
                     if redirect_url:
@@ -1004,10 +1015,10 @@ def oauth_authorize():
                     return jsonify({"error": error}), 400
                 
                 # Redirect back to client with code
-                redirect_url = f"{redirect_uri}?code={auth_code.code}"
+                params = {'code': auth_code.code}
                 if state:
-                    redirect_url += f"&state={state}"
-                return redirect(redirect_url)
+                    params['state'] = state
+                return redirect(_append_query_params(redirect_uri, params))
         
         # Show consent screen
         return render_template('oauth_consent.html',
@@ -1019,38 +1030,93 @@ def oauth_authorize():
                              state=state)
     
     elif request.method == "POST":
-        # Handle user consent
+        # Validate CSRF token on consent submission
+        try:
+            validate_csrf(request.form.get('csrf_token'))
+        except ValidationError:
+            return render_template(
+                'oauth_error.html',
+                title='Invalid Request',
+                error_code='400',
+                heading='Invalid or Expired Session',
+                message='Your authorization session expired or failed CSRF validation. Please restart the sign-in flow from the application.'
+            ), 400
+
+        # Handle user consent — always re-validate client_id and redirect_uri
         client_id = request.form.get('client_id')
         redirect_uri = request.form.get('redirect_uri')
-        scope = request.form.get('scope')
+        scope = request.form.get('scope', '')
         state = request.form.get('state')
         action = request.form.get('action')
+
+        if not client_id or not redirect_uri:
+            return render_template(
+                'oauth_error.html',
+                title='Invalid Request',
+                error_code='400',
+                heading='Missing Parameters',
+                message='Required authorization parameters were missing from the request.'
+            ), 400
+
+        client = ClientManager.get_client(client_id)
+        if not client:
+            return render_template(
+                'oauth_error.html',
+                title='Invalid Client',
+                error_code='400',
+                heading='Unknown Application',
+                message='The client application could not be verified.'
+            ), 400
+
+        if not ClientManager.is_redirect_uri_valid(client, redirect_uri):
+            return render_template(
+                'oauth_error.html',
+                title='Invalid Redirect URI',
+                error_code='400',
+                heading='Invalid Redirect URI',
+                message='The redirect_uri provided does not match any of the registered URLs for this application.',
+                allowed_uris=client.get_redirect_uris() if hasattr(client, 'get_redirect_uris') else []
+            ), 400
         
         if action == 'deny':
-            # User denied access
-            error_url = f"{redirect_uri}?error=access_denied"
+            params = {'error': 'access_denied'}
             if state:
-                error_url += f"&state={state}"
-            return redirect(error_url)
+                params['state'] = state
+            return redirect(_append_query_params(redirect_uri, params))
+
+        if action != 'approve':
+            return render_template(
+                'oauth_error.html',
+                title='Invalid Action',
+                error_code='400',
+                heading='Invalid Authorization Action',
+                message='Unsupported authorization action.'
+            ), 400
         
-        # User approved access
+        # Validate requested scopes on POST as well
         scope_names = [s.strip() for s in scope.split(',') if s.strip()]
+        valid, _ = ScopeManager.validate_scopes(scope_names)
+        if not valid:
+            params = {'error': 'invalid_scope'}
+            if state:
+                params['state'] = state
+            return redirect(_append_query_params(redirect_uri, params))
         
         # Create authorization code
         auth_code, error = AuthorizationManager.create_authorization_code(
             current_user.id, client_id, scope_names, redirect_uri
         )
         if error:
-            error_url = f"{redirect_uri}?error=server_error"
+            params = {'error': 'server_error'}
             if state:
-                error_url += f"&state={state}"
-            return redirect(error_url)
+                params['state'] = state
+            return redirect(_append_query_params(redirect_uri, params))
         
         # Redirect back to client with code
-        redirect_url = f"{redirect_uri}?code={auth_code.code}"
+        params = {'code': auth_code.code}
         if state:
-            redirect_url += f"&state={state}"
-        return redirect(redirect_url)
+            params['state'] = state
+        return redirect(_append_query_params(redirect_uri, params))
 
 @auth_bp.route("/oauth/token", methods=["POST"])
 def oauth_token():
@@ -1149,7 +1215,7 @@ def user_scoped_info():
         return jsonify({"error": "Invalid token"}), 401
 
 @auth_bp.route("/api/client/register", methods=["POST"])
-@login_required
+@admin_required
 def register_client():
     """Register a new OAuth client application"""
     # Security checks - verify IP and device are not banned
@@ -1769,6 +1835,33 @@ def mfa_verify():
                              unused_codes_count=user.get_unused_backup_codes_count())
     
     elif request.method == 'POST':
+        try:
+            validate_csrf(request.form.get('csrf_token'))
+        except ValidationError:
+            flash("Invalid or expired session. Please try again.", "error")
+            return redirect(url_for('auth.mfa_verify'))
+
+        ip_address = get_real_ip()
+        device_fingerprint = generate_device_fingerprint()
+
+        if is_ip_banned(ip_address):
+            session.pop('mfa_pending_user_id', None)
+            session.pop('mfa_failed_attempts', None)
+            return jsonify({"error": "Your IP address has been banned"}), 403
+
+        if is_device_banned(device_fingerprint):
+            session.pop('mfa_pending_user_id', None)
+            session.pop('mfa_failed_attempts', None)
+            return jsonify({"error": "Your device has been banned"}), 403
+
+        if check_rate_limit(ip_address, 'mfa_verify', max_attempts=10, window_minutes=15):
+            audit_logger.warning(f"MFA verify rate limit exceeded: user_id={user.id}, ip={ip_address}")
+            session.pop('mfa_pending_user_id', None)
+            session.pop('mfa_failed_attempts', None)
+            session.pop('mfa_redirect_after_login', None)
+            flash("Too many failed verification attempts. Please try again later.", "error")
+            return redirect(url_for('auth.login'))
+
         code = request.form.get('code', '').strip()
         remember_device = request.form.get('remember_device') == 'on'
         
@@ -1779,13 +1872,22 @@ def mfa_verify():
         
         # Verify the code
         if not verify_mfa_code(user, code):
-            audit_logger.warning(f"MFA verification failed: user_id={user.id}, username={user.username}, ip={get_real_ip()}")
+            attempts = session.get('mfa_failed_attempts', 0) + 1
+            session['mfa_failed_attempts'] = attempts
+            log_rate_limit_attempt(ip_address, 'mfa_verify', success=True)
+            audit_logger.warning(f"MFA verification failed ({attempts}/5): user_id={user.id}, username={user.username}, ip={ip_address}")
+            if attempts >= 5:
+                session.pop('mfa_pending_user_id', None)
+                session.pop('mfa_failed_attempts', None)
+                session.pop('mfa_redirect_after_login', None)
+                flash("Too many failed verification attempts. Please sign in again.", "error")
+                return redirect(url_for('auth.login'))
             flash("Invalid verification code. Please try again.", "error")
             return render_template('mfa_verify.html', user=user,
                                  unused_codes_count=user.get_unused_backup_codes_count())
         
         # MFA verification successful
-        audit_logger.info(f"MFA verification successful: user_id={user.id}, username={user.username}, ip={get_real_ip()}")
+        audit_logger.info(f"MFA verification successful: user_id={user.id}, username={user.username}, ip={ip_address}")
         
         # Complete login
         login_user(user, remember=True)
@@ -1798,8 +1900,6 @@ def mfa_verify():
         
         # Handle device trust
         if remember_device:
-            device_fingerprint = generate_device_fingerprint()
-            ip_address = get_real_ip()
             user_agent = request.headers.get('User-Agent', '')
             trust_device(user, device_fingerprint, 
                         device_name=f"Device from {ip_address}",
@@ -1809,6 +1909,7 @@ def mfa_verify():
         
         # Clear MFA pending state
         session.pop('mfa_pending_user_id', None)
+        session.pop('mfa_failed_attempts', None)
         
         # Redirect to intended destination
         redirect_url = validate_redirect_url(session.pop('mfa_redirect_after_login', None))
