@@ -144,6 +144,12 @@
   color: var(--border-strong);
 }
 
+.cf-turnstile {
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: center;
+}
+
 /* Status & Recovery Info Boxes */
 .status-icon-badge {
   width: 48px;

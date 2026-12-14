@@ -33,8 +33,10 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v={{ cache_version }}">
   {% block additional_css %}{% endblock %}
 
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logos/favicon-light.svg') }}?v={{ cache_version }}">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logos/favicon-light.svg') }}?v={{ cache_version }}" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logos/favicon-dark.svg') }}?v={{ cache_version }}" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='logos/favicon.png') }}?v={{ cache_version }}">
   <meta name="theme-color" content="#177d5e">
 
   <meta property="og:title" content="{% block og_title %}{{ BRAND_LOCKUP }} - Unified Authentication{% endblock %}">
