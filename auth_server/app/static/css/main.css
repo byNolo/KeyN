@@ -497,9 +497,32 @@
 .permissions-list {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  overflow: hidden;
+  overflow-x: hidden;
   max-height: 360px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.permissions-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.permissions-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.permissions-list::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+}
+
+.permissions-list::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-muted);
+}
+
+.permissions-list::-webkit-scrollbar-button {
+  display: none;
 }
 
 .permission-item {
