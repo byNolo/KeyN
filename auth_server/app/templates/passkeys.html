@@ -1,60 +1,65 @@
-{% extends 'base.html' %}
-{% block title %}Passkeys - KeyN{% endblock %}
-{% block containerType %}<div class="container-lg">{% endblock %}
+{% extends 'portal_base.html' %}
+{% block title %}Passkeys – {{ BRAND_LOCKUP }}{% endblock %}
+
 {% block content %}
-<div class="card" style="max-width:960px;">
-  <div class="logo-container" style="margin-bottom:10px;">
-    <h1 style="margin-bottom:4px;">Passkeys</h1>
-    <p class="subtitle" style="margin-bottom:0;">Passwordless, phishing‑resistant authentication</p>
+<div class="portal-page-header">
+  <div>
+    <h1>Passkeys</h1>
+    <p>Passwordless, phishing-resistant sign-in credentials for your account.</p>
   </div>
-
-  <div class="alert" id="pk-global-msg" style="display:none;"></div>
-
-  <div class="form-group" style="margin-top:10px;">
-    <button class="btn" id="add-passkey-btn"><i class="fas fa-fingerprint"></i>&nbsp;Add New Passkey</button>
-    <button class="btn btn-outline" id="refresh-passkeys" style="margin-left:8px;">Refresh</button>
+  <div class="portal-page-actions">
+    <button class="btn btn-outline btn-sm" id="refresh-passkeys" type="button">Refresh</button>
+    <button class="btn btn-primary btn-sm" id="add-passkey-btn" type="button">
+      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      <span>Add Passkey</span>
+    </button>
   </div>
+</div>
 
-  <div id="passkeys-list-wrapper" style="margin-top:25px;">
-    {% if passkeys %}
-    <table class="sessions-table" id="passkeys-table">
+<div class="alert" id="pk-global-msg" style="display:none;"></div>
+
+<div id="passkeys-list-wrapper">
+  {% if passkeys %}
+  <div class="v2-table-wrap">
+    <table class="v2-table" id="passkeys-table">
       <thead>
         <tr>
           <th>Label</th>
           <th>Created</th>
           <th>Last Used</th>
-          <th style="width:120px;">Actions</th>
+          <th style="width: 110px;">Actions</th>
         </tr>
       </thead>
       <tbody>
         {% for pk in passkeys %}
         <tr data-id="{{ pk.id }}">
           <td>
-            <span class="pk-name" data-field="name">{{ pk.friendly_name or 'Passkey' }}</span>
-            <button class="mini-btn rename" type="button" data-action="rename" title="Rename">✎</button>
-            <br><span class="timestamp">{{ pk.credential_id[:18] }}…</span>
+            <div style="display:flex;align-items:center;">
+              <strong class="pk-name" data-field="name">{{ pk.friendly_name or 'Passkey' }}</strong>
+              <button class="mini-btn rename" type="button" data-action="rename" title="Rename" aria-label="Rename passkey">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+            </div>
+            <span class="code-chip tabular" style="font-size:11.5px;margin-top:4px;display:inline-block;">{{ pk.credential_id[:18] }}…</span>
           </td>
-          <td class="timestamp">{{ pk.created_at }}</td>
-          <td class="timestamp">{{ pk.last_used or '—' }}</td>
-          <td><button class="revoke-btn" data-action="delete">Delete</button></td>
+          <td class="text-secondary tabular">{{ pk.created_at }}</td>
+          <td class="text-secondary tabular">{{ pk.last_used or '—' }}</td>
+          <td><button class="btn btn-danger-outline btn-sm" type="button" data-action="delete">Delete</button></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-    {% else %}
-      <div class="empty-state">
-        <div class="empty-state-icon">🔐</div>
-        <p>No passkeys yet. Add one to enable passwordless sign in.</p>
-      </div>
-    {% endif %}
   </div>
-
-  <a href="{{ url_for('auth.profile') }}" class="back-link">← Back to Profile</a>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>
+      </div>
+      <h3>No passkeys registered</h3>
+      <p>Add a passkey on this device for faster, phishing-resistant sign-in.</p>
+    </div>
+  {% endif %}
 </div>
-{% endblock %}
-
-{% block additional_js %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
 {% endblock %}
 
 {% block scripts %}
@@ -78,7 +83,9 @@
   const table=document.getElementById('passkeys-table');
 
   function setMsg(text,type='info'){
-    if(!msg) return; msg.style.display='block'; msg.textContent=text;
+    if(!msg) return;
+    msg.style.display='flex';
+    msg.textContent=text;
     msg.className='alert '+(type==='error'?'alert-error':'alert-success');
   }
 
@@ -86,8 +93,7 @@
     try {
       const r=await fetch('/api/user/passkeys');
       if(!r.ok) throw new Error('Failed loading passkeys');
-      const data=await r.json();
-      // Simple refresh: reload page
+      await r.json();
       window.location.reload();
     } catch(e){ setMsg(e.message,'error'); }
   }
@@ -134,7 +140,7 @@
           clientDataJSON:arrayBufferToB64url(cred.response.clientDataJSON),
           transports: cred.response.getTransports ? cred.response.getTransports() : []
         },
-  friendly_name: (prompt('Optional name for this passkey (e.g. "MacBook Safari"):', guessPasskeyName()) || '').slice(0,60)
+        friendly_name: (prompt('Optional name for this passkey (e.g. "MacBook Safari"):', guessPasskeyName()) || '').slice(0,60)
       };
       setMsg('Verifying credential...');
       const verify=await fetch('/api/passkeys/register',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(regData)});
@@ -165,26 +171,24 @@
     input.type='text';
     input.value=current;
     input.maxLength=60;
-    input.className='pk-rename';
+    input.className='form-input pk-rename';
+    input.style.width='200px';
+    input.style.padding='4px 8px';
     input.style.marginRight='6px';
     nameSpan.replaceWith(input);
     input.focus();
     const saveBtn=document.createElement('button');
-    saveBtn.textContent='Save'; saveBtn.type='button'; saveBtn.className='mini-btn save';
+    saveBtn.textContent='Save'; saveBtn.type='button'; saveBtn.className='btn btn-primary btn-sm';
     const cancelBtn=document.createElement('button');
-    cancelBtn.textContent='✕'; cancelBtn.type='button'; cancelBtn.className='mini-btn cancel';
+    cancelBtn.textContent='Cancel'; cancelBtn.type='button'; cancelBtn.className='btn btn-outline btn-sm';
+    cancelBtn.style.marginLeft='4px';
     const cell = input.parentElement;
     cell.insertBefore(saveBtn, input.nextSibling);
     cell.insertBefore(cancelBtn, saveBtn.nextSibling);
     function restore(text){
       saveBtn.remove(); cancelBtn.remove();
-      const span=document.createElement('span'); span.className='pk-name'; span.dataset.field='name'; span.textContent=text;
-      input.replaceWith(span);
-      const renameBtn = cell.querySelector('button.rename');
-      if(!renameBtn){
-        const rb=document.createElement('button'); rb.className='mini-btn rename'; rb.type='button'; rb.dataset.action='rename'; rb.textContent='✎';
-        cell.insertBefore(rb, span.nextSibling);
-      }
+      const strong=document.createElement('strong'); strong.className='pk-name'; strong.dataset.field='name'; strong.textContent=text;
+      input.replaceWith(strong);
     }
     cancelBtn.addEventListener('click', ()=>restore(current));
     saveBtn.addEventListener('click', async ()=>{
@@ -203,20 +207,17 @@
 
   if(table){
     table.addEventListener('click', e=>{
-      if(e.target.matches('button[data-action="delete"]')){
-        const tr=e.target.closest('tr');
+      const delBtn = e.target.closest('button[data-action="delete"]');
+      const renBtn = e.target.closest('button[data-action="rename"], .mini-btn.rename');
+      if(delBtn){
+        const tr=delBtn.closest('tr');
         del(tr.getAttribute('data-id'), tr);
-      } else if(e.target.matches('button[data-action="rename"], .mini-btn.rename')){
-        const tr=e.target.closest('tr');
+      } else if(renBtn){
+        const tr=renBtn.closest('tr');
         enterRename(tr);
       }
     });
   }
 })();
 </script>
-<style>
-  .mini-btn { background: var(--card-bg); border:1px solid var(--border-color); color: var(--text-color); padding:2px 6px; font-size:11px; border-radius:6px; cursor:pointer; margin-left:4px; }
-  .mini-btn:hover { background: var(--primary-color); color:#fff; }
-  .pk-rename { padding:4px 6px; border:1px solid var(--border-color); border-radius:6px; font-size:12px; }
-</style>
 {% endblock %}

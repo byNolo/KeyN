@@ -1,63 +1,74 @@
 {% extends "base.html" %}
 
-{% block title %}Register - KeyN{% endblock %}
-
-{% block card_style %} style="width: 381.142858px;"{% endblock %}
+{% block title %}Create Account – {{ BRAND_LOCKUP }}{% endblock %}
 
 {% block content %}
-<div class="logo-container">
-  <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" 
-       alt="KeyN Logo" class="logo logo-light">
-  <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" 
-       alt="KeyN Logo" class="logo logo-dark">
+<div class="auth-logo">
+  <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }}" class="logo logo-light">
+  <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }}" class="logo logo-dark">
 </div>
 
-<h2>Create account</h2>
-<p class="subtitle">Join KeyN and access all connected apps</p>
+<div class="auth-header">
+  <h1>Create your account</h1>
+  <p class="auth-subtitle">Join {{ BRAND_PRODUCT }} to sign in across all connected apps.</p>
+</div>
 
 <form method="POST" id="register-form" action="{{ url_for('auth.register', redirect=redirect_url) if redirect_url else url_for('auth.register') }}">
   {{ form.hidden_tag() }}
-  
+
   <div class="form-group">
     {{ form.username.label(class="form-label") }}
-    {{ form.username(size=32, class="form-input", placeholder="Choose a username") }}
+    {{ form.username(size=32, class="form-input", placeholder="Choose a username", autocomplete="username") }}
     {% for error in form.username.errors %}
       <span class="error-message">{{ error }}</span>
     {% endfor %}
   </div>
-  
+
   <div class="form-group">
     {{ form.email.label(class="form-label") }}
-    {{ form.email(size=32, class="form-input", placeholder="Enter your email") }}
+    {{ form.email(size=32, class="form-input", placeholder="you@example.com", autocomplete="email") }}
     {% for error in form.email.errors %}
       <span class="error-message">{{ error }}</span>
     {% endfor %}
   </div>
-  
+
   <div class="form-group">
     {{ form.password.label(class="form-label") }}
-    {{ form.password(size=32, class="form-input", placeholder="Create a password") }}
+    <div class="input-password-wrap">
+      {{ form.password(size=32, class="form-input", placeholder="Create a password", autocomplete="new-password") }}
+      <button type="button" class="password-toggle-btn" data-toggle-password aria-label="Show password" aria-pressed="false">
+        <svg class="icon icon-sm icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="icon icon-sm icon-eye-off" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+      </button>
+    </div>
     {% for error in form.password.errors %}
       <span class="error-message">{{ error }}</span>
     {% endfor %}
   </div>
-  
+
   <div class="form-group">
     {{ form.confirm.label(class="form-label") }}
-    {{ form.confirm(size=32, class="form-input", placeholder="Confirm your password") }}
+    <div class="input-password-wrap">
+      {{ form.confirm(size=32, class="form-input", placeholder="Confirm your password", autocomplete="new-password") }}
+      <button type="button" class="password-toggle-btn" data-toggle-password aria-label="Show password" aria-pressed="false">
+        <svg class="icon icon-sm icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="icon icon-sm icon-eye-off" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+      </button>
+    </div>
     {% for error in form.confirm.errors %}
       <span class="error-message">{{ error }}</span>
     {% endfor %}
   </div>
-  
+
   {% if TURNSTILE_ENABLED and TURNSTILE_SITE_KEY %}
     <div id="ts-register" class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="auto" data-size="{{ TURNSTILE_SIZE }}" data-appearance="{{ 'execute' if TURNSTILE_SIZE == 'invisible' else 'always' }}" data-callback="onTurnstileRegister"></div>
   {% endif %}
+
   {{ form.submit(class="submit-btn") }}
 </form>
 
-<div class="link-container">
-  <p>Already have an account? <a href="{{ url_for('auth.login', redirect=redirect_url) if redirect_url else url_for('auth.login') }}">Sign in here</a></p>
+<div class="auth-links">
+  <p>Already have an account? <a href="{{ url_for('auth.login', redirect=redirect_url) if redirect_url else url_for('auth.login') }}">Sign in</a></p>
 </div>
 {% endblock %}
 

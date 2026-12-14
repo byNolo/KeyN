@@ -1,4 +1,4 @@
-// KeyN Theme Management System
+// KeyN V2 Theme Management System
 
 class ThemeManager {
   constructor() {
@@ -6,45 +6,40 @@ class ThemeManager {
   }
 
   init() {
-    // Check URL parameter first
     const urlParams = new URLSearchParams(window.location.search);
     const urlTheme = urlParams.get('theme');
-    
-    if (urlTheme && (urlTheme === 'light' || urlTheme === 'dark')) {
+
+    if (urlTheme === 'light' || urlTheme === 'dark') {
       this.setTheme(urlTheme);
       localStorage.setItem('keyn-theme', urlTheme);
     } else {
-      // Check localStorage
       const savedTheme = localStorage.getItem('keyn-theme');
-      if (savedTheme) {
+      if (savedTheme === 'light' || savedTheme === 'dark') {
         this.setTheme(savedTheme);
       } else {
-        // Default to system preference
         const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         this.setTheme(systemPrefersDark ? 'dark' : 'light');
       }
     }
 
-    // Listen for system theme changes
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
       if (!localStorage.getItem('keyn-theme')) {
         this.setTheme(e.matches ? 'dark' : 'light');
       }
     });
 
-    // Add theme toggle button
-    this.createThemeToggle();
+    this.bindThemeToggles();
   }
 
   setTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     this.currentTheme = theme;
-    
-    // Update theme toggle button if it exists
-    const themeToggle = document.querySelector('.theme-toggle');
-    if (themeToggle) {
-      themeToggle.setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} mode`);
-    }
+
+    const toggles = document.querySelectorAll('.theme-toggle');
+    toggles.forEach((btn) => {
+      btn.setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} mode`);
+      btn.setAttribute('title', `Switch to ${theme === 'light' ? 'dark' : 'light'} mode`);
+    });
   }
 
   toggleTheme() {
@@ -53,28 +48,46 @@ class ThemeManager {
     localStorage.setItem('keyn-theme', newTheme);
   }
 
-  createThemeToggle() {
-    const themeToggle = document.createElement('button');
-    themeToggle.className = 'theme-toggle';
-    themeToggle.setAttribute('aria-label', 'Toggle theme');
-    themeToggle.innerHTML = `
-      <span class="sun-icon">☀️</span>
-      <span class="moon-icon">🌙</span>
-    `;
-    
-    themeToggle.addEventListener('click', () => {
-      this.toggleTheme();
+  bindThemeToggles() {
+    let toggles = document.querySelectorAll('.theme-toggle');
+
+    if (toggles.length === 0) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-toggle theme-toggle-floating';
+      btn.setAttribute('aria-label', 'Toggle theme');
+      btn.innerHTML = this.getToggleMarkup();
+      document.body.appendChild(btn);
+      toggles = document.querySelectorAll('.theme-toggle');
+    }
+
+    toggles.forEach((btn) => {
+      if (!btn.querySelector('.sun-icon')) {
+        btn.innerHTML = this.getToggleMarkup();
+      }
+      if (btn.dataset.themeBound === 'true') return;
+      btn.dataset.themeBound = 'true';
+      btn.addEventListener('click', () => this.toggleTheme());
     });
 
-    document.body.appendChild(themeToggle);
+    this.setTheme(this.currentTheme);
   }
 
-  // Method to get current theme
+  getToggleMarkup() {
+    return `
+      <span class="sun-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </span>
+      <span class="moon-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </span>
+    `;
+  }
+
   getCurrentTheme() {
     return this.currentTheme;
   }
 
-  // Method to force a specific theme (useful for URL parameters)
   forceTheme(theme) {
     if (theme === 'light' || theme === 'dark') {
       this.setTheme(theme);
@@ -83,22 +96,14 @@ class ThemeManager {
   }
 }
 
-// Don't auto-initialize - let the page handle it
-// Initialize theme manager when DOM is loaded
-// document.addEventListener('DOMContentLoaded', () => {
-//   window.themeManager = new ThemeManager();
-// });
-
-// Utility function to get theme parameter from URL
 function getThemeFromUrl() {
   const urlParams = new URLSearchParams(window.location.search);
   return urlParams.get('theme');
 }
 
-// Utility function to set theme parameter in URL
 function setThemeInUrl(theme) {
   const url = new URL(window.location);
-  if (theme && (theme === 'light' || theme === 'dark')) {
+  if (theme === 'light' || theme === 'dark') {
     url.searchParams.set('theme', theme);
   } else {
     url.searchParams.delete('theme');
@@ -106,7 +111,6 @@ function setThemeInUrl(theme) {
   window.history.replaceState({}, '', url);
 }
 
-// Export for use in other scripts
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { ThemeManager, getThemeFromUrl, setThemeInUrl };
 }

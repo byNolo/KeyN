@@ -1,65 +1,75 @@
 {% extends "base.html" %}
 
-{% block title %}Login - {{ BRAND_LOCKUP }}{% endblock %}
-
-{% block card_style %} style="width: 381.142858px;"{% endblock %}
+{% block title %}Sign in – {{ BRAND_LOCKUP }}{% endblock %}
 
 {% block content %}
-<div class="logo-container">
-  <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" 
-       alt="KeyN Logo" class="logo logo-light">
-  <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" 
-       alt="KeyN Logo" class="logo logo-dark">
+<div class="auth-logo">
+  <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }}" class="logo logo-light">
+  <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }}" class="logo logo-dark">
 </div>
 
-<h2>Welcome back</h2>
-<p class="subtitle">Sign in to your {{ BRAND_PRODUCT }} account <span class="gradient-text">{{ BRAND_OWNER }}</span></p>
+<div class="auth-header">
+  <h1>Sign in to {{ BRAND_PRODUCT }}</h1>
+  <p class="auth-subtitle">Enter your credentials or use a passkey to continue.</p>
+</div>
 
 <form method="POST" id="login-form">
   {{ form.hidden_tag() }}
-  
+
   <div class="form-group">
     {{ form.username.label(class="form-label") }}
-    {{ form.username(size=32, class="form-input", placeholder="Enter your username or email") }}
+    {{ form.username(size=32, class="form-input", placeholder="Username or email", autocomplete="username") }}
     {% for error in form.username.errors %}
       <span class="error-message">{{ error }}</span>
     {% endfor %}
   </div>
-  
+
   <div class="form-group">
     {{ form.password.label(class="form-label") }}
-    {{ form.password(size=32, class="form-input", placeholder="Enter your password") }}
+    <div class="input-password-wrap">
+      {{ form.password(size=32, class="form-input", placeholder="Password", autocomplete="current-password") }}
+      <button type="button" class="password-toggle-btn" data-toggle-password aria-label="Show password" aria-pressed="false">
+        <svg class="icon icon-sm icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="icon icon-sm icon-eye-off" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+      </button>
+    </div>
     {% for error in form.password.errors %}
       <span class="error-message">{{ error }}</span>
     {% endfor %}
   </div>
-  
+
   {% if TURNSTILE_ENABLED and TURNSTILE_SITE_KEY %}
     <div id="ts-login" class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="auto" data-size="{{ TURNSTILE_SIZE }}" data-appearance="{{ 'execute' if TURNSTILE_SIZE == 'invisible' else 'always' }}" data-callback="onTurnstileLogin"></div>
   {% endif %}
+
   {{ form.submit(class="submit-btn") }}
 </form>
 
-<div class="passkey-divider">
-  <span></span>
-</div>
+<div class="auth-divider"><span>or</span></div>
 
-<button id="passkey-login-btn" class="submit-btn alt" type="button">Use Passkey</button>
+<button id="passkey-login-btn" class="btn btn-outline btn-block" type="button">
+  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>
+  <span>Sign in with Passkey</span>
+</button>
 <div id="passkey-login-status" class="passkey-status" aria-live="polite"></div>
 
-<div class="link-container">
-  <p>Don't have an account? <a href="{{ url_for('auth.register', redirect=request.args.get('redirect')) if request.args.get('redirect') else url_for('auth.register') }}">Sign up here</a></p>
-  <p><a href="{{ url_for('auth.forgot_password', redirect=request.args.get('redirect')) if request.args.get('redirect') else url_for('auth.forgot_password') }}">Forgot Password?</a> | <a href="{{ url_for('auth.forgot_username') }}">Forgot Username?</a></p>
+<div class="auth-links">
+  <p>Don't have an account? <a href="{{ url_for('auth.register', redirect=request.args.get('redirect')) if request.args.get('redirect') else url_for('auth.register') }}">Create account</a></p>
+  <div class="auth-links-inline">
+    <a href="{{ url_for('auth.forgot_password', redirect=request.args.get('redirect')) if request.args.get('redirect') else url_for('auth.forgot_password') }}">Forgot password?</a>
+    <span class="auth-links-sep">·</span>
+    <a href="{{ url_for('auth.forgot_username') }}">Forgot username?</a>
+  </div>
 </div>
+{% endblock %}
+
 {% block additional_js %}
 {{ super() }}
 <script>
-// Passkey login script (guarded to avoid duplicate execution)
 (function(){
-  if (window._passkeyLoginInit) return; // prevent duplicate definition
+  if (window._passkeyLoginInit) return;
   window._passkeyLoginInit = true;
 
-  // Turnstile login integration (invisible mode friendly)
   window.onTurnstileLogin = function(){
     const form = document.getElementById('login-form');
     if (form) form.submit();
@@ -114,7 +124,6 @@
       if(!options || !options.publicKey || !options.publicKey.challenge){
         throw new Error('Malformed options');
       }
-      // Decode challenge & allowCredentials
       options.publicKey.challenge = b64urlToArrayBuffer(options.publicKey.challenge);
       if (Array.isArray(options.publicKey.allowCredentials)){
         options.publicKey.allowCredentials = options.publicKey.allowCredentials.map(c => ({
@@ -122,7 +131,6 @@
           id: b64urlToArrayBuffer(c.id)
         }));
       }
-      // Wrap in object as per spec
       let cred;
       try {
         cred = await navigator.credentials.get({ publicKey: options.publicKey });
@@ -163,11 +171,10 @@
       window.location.href = verifyJson.redirect_url || redirect || '/profile';
     } catch(e){
       console.error(e);
-      // Friendlier messages for common cases
       if(e.message === 'No credential returned'){
-        document.getElementById('passkey-login-status').textContent = 'No passkey selected or none available for this site. You can try again or use your password.';
+        statusEl.textContent = 'No passkey selected or none available for this site. You can try again or use your password.';
       } else {
-        document.getElementById('passkey-login-status').textContent = 'Passkey login failed: ' + e.message;
+        statusEl.textContent = 'Passkey login failed: ' + e.message;
       }
     }
   }
@@ -176,13 +183,4 @@
   if (btn) btn.addEventListener('click', passkeyLogin, { once: false });
 })();
 </script>
-<style>
-  .passkey-divider{margin:16px 0; text-align:center; position:relative;}
-  .passkey-divider span{background:var(--card-bg); padding:0 8px; color:var(--secondary-color); font-size:12px;}
-  .passkey-divider:before{content:''; position:absolute; top:50%; left:0; right:0; height:1px; background:var(--border-color);}
-  .submit-btn.alt{background:var(--primary-hover); opacity:0.9;}
-  .submit-btn.alt:hover{opacity:1;}
-  .passkey-status{margin-top:8px; font-size:13px; min-height:18px; color:var(--secondary-color);}
-</style>
-{% endblock %}
 {% endblock %}

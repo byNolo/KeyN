@@ -1,92 +1,167 @@
 {% extends 'base.html' %}
 {% block title %}{{ BRAND_LOCKUP }} – Unified Authentication{% endblock %}
+
 {% block content %}
 <section class="hero">
   <div class="hero-text">
-  <h1>Unified Authentication for Your Ecosystem <span class="gradient-text">{{ BRAND_OWNER }}</span></h1>
-    <p class="lead">KeyN lets users login once and access everything. Secure sessions, passkeys, app authorizations, and real-time security controls, all in one place.</p>
+    <div class="eyebrow">Unified Identity · {{ BRAND_OWNER }}</div>
+    <h1>One key for every app in your stack.</h1>
+    <p class="lead">KeyN centralizes sign-in, WebAuthn passkeys, TOTP two-factor authentication, session revocation, and OAuth permissions into a single self-hosted portal.</p>
+
     <div class="cta-row">
       {% if keyn_user %}
-        <a href="/account" class="btn btn-success">Go to Account</a>
-        <a href="https://auth-keyn.bynolo.ca/profile" class="btn btn-outline">Open Profile</a>
+        <a href="/account" class="btn btn-primary btn-lg">Open Account</a>
+        <a href="{{ AUTH_SERVER_URL }}/profile" class="btn btn-outline btn-lg">Auth Portal</a>
       {% else %}
-        <a href="/login" class="btn">Login</a>
-        <a href="https://auth-keyn.bynolo.ca/register" class="btn btn-outline">Create Account</a>
+        <a href="/login" class="btn btn-primary btn-lg">Sign in</a>
+        <a href="{{ AUTH_SERVER_URL }}/register" class="btn btn-outline btn-lg">Create account</a>
       {% endif %}
-      <a href="https://demo-keyn.bynolo.ca" class="btn btn-success">Live Demo</a>
+      <a href="{{ DEMO_CLIENT_URL }}" class="btn btn-ghost btn-lg" target="_blank" rel="noopener">
+        Live Demo
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      </a>
     </div>
-    {% if keyn_user %}<p class="muted small" style="margin-top:12px;">Signed in as {{ keyn_user.username }}</p>{% endif %}
-  </div>
-  <div class="hero-aside">
-    <div class="stat-grid">
-      <div class="stat"><strong>Single Sign-On</strong><span>One login, many apps</span></div>
-      <div class="stat"><strong>Passkey Ready</strong><span>Passwordless support</span></div>
-      <div class="stat"><strong>Session Control</strong><span>Real-time revocation</span></div>
-      <div class="stat"><strong>Security Logs</strong><span>Monitor activity</span></div>
-    </div>
-  </div>
-</section>
 
-<section class="section alt">
-  <h2>Platform Features</h2>
-  <div class="feature-grid">
-    <div class="f-card">
-      <h3>SSO Core</h3>
-      <p>Centralized authentication across all connected applications with secure token flow and refresh rotation.</p>
-    </div>
-    <div class="f-card">
-      <h3>Session Management</h3>
-      <p>Users can view and revoke active sessions instantly – improving account safety and transparency.</p>
-    </div>
-    <div class="f-card">
-      <h3>App Authorizations</h3>
-      <p>Granular control over which client applications have access, and what scopes they can use.</p>
-    </div>
-    <div class="f-card">
-      <h3>Passkey Support</h3>
-      <p>Modern WebAuthn passkeys for seamless, phishing-resistant login experiences.</p>
-    </div>
-    <div class="f-card">
-      <h3>Security Controls</h3>
-      <p>Admin IP/device banning, rate limiting, and login attempt monitoring built‑in.</p>
-    </div>
-    <div class="f-card">
-      <h3>Email Workflows</h3>
-      <p>Verification, password reset, and username recovery flows for a complete account lifecycle.</p>
+    {% if keyn_user %}
+      <div class="hero-signed-in">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Signed in as <strong>{{ keyn_user.username }}</strong></span>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="preview-frame" aria-hidden="true">
+    <div class="preview-card">
+      <div class="preview-card-top">
+        <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" alt="" class="logo logo-light">
+        <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" alt="" class="logo logo-dark">
+        <span class="badge badge-success">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          Passkey Verified
+        </span>
+      </div>
+      <div class="preview-card-body">
+        <div class="preview-app-row">
+          <div class="preview-app-id">
+            <div class="preview-app-mark">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+            <div>
+              <strong>Authorize Client App</strong>
+              <span>oauth2 · scope consent</span>
+            </div>
+          </div>
+          <span class="badge badge-neutral mono">TLS</span>
+        </div>
+
+        <div class="preview-scopes">
+          <div class="preview-scope-row">
+            <span class="preview-scope-left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Username &amp; profile
+            </span>
+            <span class="preview-scope-tag">read:profile</span>
+          </div>
+          <div class="preview-scope-row">
+            <span class="preview-scope-left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              Verified email address
+            </span>
+            <span class="preview-scope-tag">read:email</span>
+          </div>
+          <div class="preview-scope-row">
+            <span class="preview-scope-left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Active session control
+            </span>
+            <span class="preview-scope-tag">revocable</span>
+          </div>
+        </div>
+
+        <div class="preview-actions">
+          <div class="preview-btn-sim">Cancel</div>
+          <div class="preview-btn-sim primary">Authorize App</div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="section">
-  <h2>Connected Applications</h2>
-  <div class="service-grid">
-    <div class="service-card">
-      <h3>Vinyl Vote</h3>
-      <p>Album rating & music discovery</p>
-      <span class="status status-online">Online</span>
+  <div class="section-header">
+    <div class="section-kicker">Platform Capabilities</div>
+    <h2>Built for security without friction</h2>
+    <p>Every piece of account access, device trust, and OAuth consent lives under one consistent interface.</p>
+  </div>
+
+  <div class="cap-grid">
+    <div class="cap-cell">
+      <div class="cap-icon">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+      </div>
+      <h3>Single Sign-On Core</h3>
+      <p>Centralized authentication across connected services with scoped OAuth tokens and refresh rotation.</p>
     </div>
-    <div class="service-card">
-      <h3>SideQuest</h3>
-      <p>Quest & challenge system</p>
-      <span class="status status-pending">Soon</span>
+
+    <div class="cap-cell">
+      <div class="cap-icon">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <h3>WebAuthn Passkeys</h3>
+      <p>Phishing-resistant passwordless login via Touch ID, Face ID, Windows Hello, or hardware security keys.</p>
     </div>
-    <div class="service-card">
-      <h3>More Coming</h3>
-      <p>Additional integrations soon</p>
-      <span class="status status-pending">Soon</span>
+
+    <div class="cap-cell">
+      <div class="cap-icon">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+      </div>
+      <h3>TOTP Two-Factor Auth</h3>
+      <p>Authenticator-app 2FA with backup recovery codes and optional trusted-device persistence.</p>
+    </div>
+
+    <div class="cap-cell">
+      <div class="cap-icon">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+      </div>
+      <h3>Live Session Control</h3>
+      <p>Inspect every active browser and device session with IP metadata and instant one-click revocation.</p>
+    </div>
+
+    <div class="cap-cell">
+      <div class="cap-icon">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h3>Scoped App Authorizations</h3>
+      <p>Explicit consent prompts show each requested field before an application receives access.</p>
+    </div>
+
+    <div class="cap-cell">
+      <div class="cap-icon">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </div>
+      <h3>Admin &amp; Audit Enforcement</h3>
+      <p>Built-in IP and device bans, failed-login tracking, client registration, and user notifications.</p>
     </div>
   </div>
 </section>
 
-<section class="section alt">
-  <h2>Why KeyN?</h2>
-  <ul class="checklist">
-    <li>Unified login experience across projects</li>
-    <li>Secure JWT & refresh token rotation</li>
-    <li>Real-time session & authorization management</li>
-    <li>Passkey passwordless authentication support</li>
-    <li>Admin oversight & security enforcement</li>
-    <li>Modern dark / light adaptive UI</li>
-  </ul>
+<section class="section">
+  <div class="spec-strip">
+    <div class="spec-item">
+      <div class="spec-label">Tokens</div>
+      <div class="spec-title">JWT &amp; Refresh Rotation</div>
+      <p class="spec-desc">Short-lived access tokens paired with revocable refresh sessions and per-client authorization grants.</p>
+    </div>
+    <div class="spec-item">
+      <div class="spec-label">Credentials</div>
+      <div class="spec-title">FIDO2 Passkeys + TOTP</div>
+      <p class="spec-desc">Hardware-backed cryptographic credentials alongside standard authenticator apps and recovery codes.</p>
+    </div>
+    <div class="spec-item">
+      <div class="spec-label">Governance</div>
+      <div class="spec-title">Self-Hosted Security Logs</div>
+      <p class="spec-desc">Full visibility over active sessions, IP/device restrictions, and account recovery workflows.</p>
+    </div>
+  </div>
 </section>
 {% endblock %}

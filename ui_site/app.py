@@ -23,6 +23,7 @@ BRAND_LOCKUP = f"{BRAND_PRODUCT} – {BRAND_OWNER}"
 # External service configuration
 AUTH_SERVER_URL = os.environ.get('KEYN_AUTH_SERVER_URL', 'https://auth-keyn.bynolo.ca')
 UI_SITE_URL = os.environ.get('KEYN_UI_SITE_URL', 'https://keyn.bynolo.ca')
+DEMO_CLIENT_URL = os.environ.get('KEYN_DEMO_CLIENT_URL', 'https://demo-keyn.bynolo.ca')
 
 # Configure cache busting with automatic versioning
 app.config['CACHE_VERSION'] = str(int(time.time()))
@@ -33,7 +34,10 @@ def inject_cache_version():
         cache_version=app.config['CACHE_VERSION'],
         BRAND_PRODUCT=BRAND_PRODUCT,
         BRAND_OWNER=BRAND_OWNER,
-        BRAND_LOCKUP=BRAND_LOCKUP
+        BRAND_LOCKUP=BRAND_LOCKUP,
+        AUTH_SERVER_URL=AUTH_SERVER_URL,
+        UI_SITE_URL=UI_SITE_URL,
+        DEMO_CLIENT_URL=DEMO_CLIENT_URL
     )
 
 def _validate_with_auth_server():
@@ -146,4 +150,5 @@ def privacy():
     return render_template('privacy.html')
 
 if __name__ == "__main__":
-    app.run(debug=False, host='0.0.0.0', port=6001)
+    port = int(os.environ.get('PORT', 6001))
+    app.run(debug=False, host='0.0.0.0', port=port)

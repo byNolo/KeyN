@@ -8,12 +8,12 @@
     (function() {
       const urlParams = new URLSearchParams(window.location.search);
       const urlTheme = urlParams.get('theme');
-      if (urlTheme && (urlTheme === 'light' || urlTheme === 'dark')) {
+      if (urlTheme === 'light' || urlTheme === 'dark') {
         document.documentElement.setAttribute('data-theme', urlTheme);
         localStorage.setItem('keyn-theme', urlTheme);
       } else {
         const savedTheme = localStorage.getItem('keyn-theme');
-        if (savedTheme) {
+        if (savedTheme === 'light' || savedTheme === 'dark') {
           document.documentElement.setAttribute('data-theme', savedTheme);
         } else {
           const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -22,43 +22,71 @@
       }
     })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/keyn-v2.css') }}?v={{ cache_version }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ui.css') }}?v={{ cache_version }}">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logos/favicon-light.svg') }}?v={{ cache_version }}" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logos/favicon-dark.svg') }}?v={{ cache_version }}" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#157347">
+  <meta name="theme-color" content="#177d5e">
   {% block head %}{% endblock %}
 </head>
 <body>
   <header class="site-header">
     <div class="nav-inner">
       <a href="/" class="brand" aria-label="{{ BRAND_PRODUCT }} Home">
-        <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }} Logo" class="logo logo-light">
-        <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }} Logo" class="logo logo-dark">
-  <span class="brand-name">{{ BRAND_PRODUCT }} <span class="gradient-text">{{ BRAND_OWNER }}</span></span>
+        <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }}" class="logo logo-light">
+        <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }}" class="logo logo-dark">
+        <span class="brand-owner-tag">{{ BRAND_OWNER }}</span>
       </a>
-      <nav class="main-nav">
+
+      <nav class="main-nav" aria-label="Primary navigation">
         <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Home</a>
         <a href="/account" class="nav-link {% if request.path.startswith('/account') %}active{% endif %}">Account</a>
-        <a href="https://demo-keyn.bynolo.ca" class="nav-link" target="_blank" rel="noopener">Demo</a>
-        <a href="https://auth-keyn.bynolo.ca/register" class="nav-link">Register</a>
+        <a href="{{ DEMO_CLIENT_URL }}" class="nav-link" target="_blank" rel="noopener">Demo</a>
+        <a href="{{ AUTH_SERVER_URL }}/register" class="nav-link">Register</a>
       </nav>
+
       <div class="nav-actions">
         {% if keyn_user %}
           <div class="user-pill">
-            <span class="status-dot"></span>
-            <span class="user-name">{{ keyn_user.username }}</span>
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>{{ keyn_user.username }}</span>
           </div>
-          <a href="/logout" class="btn btn-outline small">Logout</a>
+          <a href="/logout" class="btn btn-outline btn-sm">Sign out</a>
         {% else %}
-          <a href="/login" class="btn small">Login</a>
+          <a href="/login" class="btn btn-primary btn-sm">Sign in</a>
         {% endif %}
-        <button class="theme-toggle" aria-label="Toggle theme">
-          <span class="sun-icon">☀️</span>
-          <span class="moon-icon">🌙</span>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme"></button>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-open" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>
         </button>
       </div>
     </div>
   </header>
+
+  <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop"></div>
+  <aside class="mobile-drawer" id="mobile-nav-drawer" aria-label="Mobile navigation" aria-hidden="true">
+    <div class="mobile-drawer-head">
+      <span class="brand-owner-tag">{{ BRAND_LOCKUP }}</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="mobile-menu-close" aria-label="Close menu">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Home</a>
+    <a href="/account" class="nav-link {% if request.path.startswith('/account') %}active{% endif %}">Account</a>
+    <a href="{{ DEMO_CLIENT_URL }}" class="nav-link" target="_blank" rel="noopener">Live Demo</a>
+    <a href="{{ AUTH_SERVER_URL }}/register" class="nav-link">Create Account</a>
+    <div class="mobile-drawer-footer">
+      {% if keyn_user %}
+        <div class="text-secondary" style="font-size: 13px;">Signed in as <strong>{{ keyn_user.username }}</strong></div>
+        <a href="/logout" class="btn btn-outline btn-block">Sign out</a>
+      {% else %}
+        <a href="/login" class="btn btn-primary btn-block">Sign in with KeyN</a>
+      {% endif %}
+    </div>
+  </aside>
 
   <main class="page-wrapper">
     {% block content %}{% endblock %}
@@ -66,13 +94,13 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div class="footer-sep"></div>
-      <p class="legal-inline">© {{ current_year }} {{ BRAND_LOCKUP }} • Secure, Fast, Unified · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
+      <p>© {{ current_year }} {{ BRAND_LOCKUP }} · Unified Identity Platform</p>
       <div class="footer-links">
-        <a href="https://auth-keyn.bynolo.ca/login">Auth</a>
-        <a href="https://auth-keyn.bynolo.ca/sessions">Sessions</a>
-        <a href="https://auth-keyn.bynolo.ca/authorizations">Apps</a>
-        <a href="https://auth-keyn.bynolo.ca/register">Register</a>
+        <a href="{{ AUTH_SERVER_URL }}/login">Auth Portal</a>
+        <a href="{{ AUTH_SERVER_URL }}/sessions">Sessions</a>
+        <a href="{{ AUTH_SERVER_URL }}/authorizations">Authorized Apps</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy">Privacy</a>
       </div>
     </div>
   </footer>
@@ -81,6 +109,26 @@
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       window.themeManager = new ThemeManager();
+
+      const openBtn = document.getElementById('mobile-menu-open');
+      const closeBtn = document.getElementById('mobile-menu-close');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+
+      function setDrawer(open) {
+        if (!drawer || !backdrop || !openBtn) return;
+        drawer.classList.toggle('is-open', open);
+        backdrop.classList.toggle('is-open', open);
+        drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+        openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', () => setDrawer(true));
+      if (closeBtn) closeBtn.addEventListener('click', () => setDrawer(false));
+      if (backdrop) backdrop.addEventListener('click', () => setDrawer(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setDrawer(false);
+      });
     });
   </script>
   {% block scripts %}{% endblock %}

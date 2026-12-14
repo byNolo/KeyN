@@ -1,23 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Username Sent - KeyN{% endblock %}
+{% block title %}Username Sent – {{ BRAND_LOCKUP }}{% endblock %}
+
 {% block content %}
-<div class="status-card">
-  <div class="status-icon success">
-    <div class="logo-container">
-      <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" alt="KeyN Logo" class="logo logo-light">
-      <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" alt="KeyN Logo" class="logo logo-dark">
-    </div>
+<div class="auth-header">
+  <div class="status-icon-badge">
+    <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
   </div>
-  <h2>Username Sent</h2>
-  <p class="subtitle">If the email you entered is registered, your username has been sent to your inbox.</p>
-  <div class="info-box">
-    <ul>
-      <li>If you don't see the email, check your spam or junk folder.</li>
-      <li>If you did not request this, you can ignore the email.</li>
-    </ul>
-  </div>
-  <div class="link-container">
-    <a href="{{ url_for('auth.login') }}" class="btn-primary">Back to Login</a>
-  </div>
+  <h1>Username sent</h1>
+  <p class="auth-subtitle">If that email address is registered, your username has been sent to your inbox.</p>
 </div>
+
+<div class="info-list-box">
+  <ul>
+    <li>Check your spam or junk folder if you don't see the email.</li>
+    <li>If you didn't request this, you can safely ignore the email.</li>
+  </ul>
+</div>
+
+<a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-block">Back to sign in</a>
 {% endblock %}

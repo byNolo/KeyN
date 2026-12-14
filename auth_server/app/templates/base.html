@@ -4,90 +4,109 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{{ BRAND_LOCKUP }}{% endblock %}</title>
-  
+
   <!-- Immediate theme application to prevent flash -->
   <script>
     (function() {
-      // Check URL parameter first
       const urlParams = new URLSearchParams(window.location.search);
       const urlTheme = urlParams.get('theme');
-      
-      if (urlTheme && (urlTheme === 'light' || urlTheme === 'dark')) {
+      if (urlTheme === 'light' || urlTheme === 'dark') {
         document.documentElement.setAttribute('data-theme', urlTheme);
         localStorage.setItem('keyn-theme', urlTheme);
       } else {
-        // Check localStorage
         const savedTheme = localStorage.getItem('keyn-theme');
-        if (savedTheme) {
+        if (savedTheme === 'light' || savedTheme === 'dark') {
           document.documentElement.setAttribute('data-theme', savedTheme);
         } else {
-          // Default to system preference
           const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           document.documentElement.setAttribute('data-theme', systemPrefersDark ? 'dark' : 'light');
         }
       }
     })();
   </script>
-  
-  <!-- Main CSS -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/keyn-v2.css') }}?v={{ cache_version }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v={{ cache_version }}">
-  
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  
-  <!-- Additional CSS -->
   {% block additional_css %}{% endblock %}
-  
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='logos/favicon.png') }}?v={{ cache_version }}" sizes="32x32">
-  
-  <!-- Theme color for mobile browsers -->
-  <meta name="theme-color" content="#2563eb">
-  
-  <!-- Open Graph / Social Media -->
+
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logos/favicon-light.svg') }}?v={{ cache_version }}" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logos/favicon-dark.svg') }}?v={{ cache_version }}" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#177d5e">
+
   <meta property="og:title" content="{% block og_title %}{{ BRAND_LOCKUP }} - Unified Authentication{% endblock %}">
   <meta property="og:description" content="{% block og_description %}Login once. Access everything.{% endblock %}">
   <meta property="og:type" content="website">
-  
-  <!-- Additional head content -->
+
   {% block head %}{% endblock %}
 </head>
 <body>
-  <!-- Main content -->
-  {% block containerType %}
-  <div class="container">
-  {% endblock %}
-    <div class="card"{% block card_style %}{% endblock %}>
+  {% block page_shell %}
+  <div class="auth-topbar">
+    <a href="{{ url_for('auth.profile') if current_user.is_authenticated else url_for('auth.login') }}" class="auth-topbar-brand" aria-label="{{ BRAND_PRODUCT }}">
+      <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }}" class="logo logo-light">
+      <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }}" class="logo logo-dark">
+      <span class="brand-owner-tag">{{ BRAND_OWNER }}</span>
+    </a>
+    <button type="button" class="theme-toggle" aria-label="Toggle theme"></button>
+  </div>
+
+  <main class="auth-shell">
+    <div class="auth-card {% block auth_card_class %}{% endblock %}">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'error' if category in ['error', 'danger'] else ('warning' if category == 'warning' else ('info' if category == 'info' else 'success')) }}" role="alert">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
       {% block content %}{% endblock %}
     </div>
-  </div>
-  
-  <!-- JavaScript -->
-  <script src="{{ url_for('static', filename='js/theme.js') }}?v={{ cache_version }}"></script>
-  {% if TURNSTILE_ENABLED and TURNSTILE_SITE_KEY %}
-  <!-- Cloudflare Turnstile script -->
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  {% endif %}
-  <script>
-    // Initialize theme manager after DOM is loaded
-    window.addEventListener('DOMContentLoaded', function() {
-      window.themeManager = new ThemeManager();
-    });
-  </script>
-  
-  <!-- Additional JavaScript -->
-  {% block additional_js %}{% endblock %}
-  
-  <!-- Inline scripts -->
-  {% block scripts %}{% endblock %}
+  </main>
+  {% endblock %}
+
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>© {{ current_year }} {{ BRAND_LOCKUP }} Authentication Platform</p>
+      <p>© {{ current_year }} {{ BRAND_LOCKUP }} · Unified Authentication</p>
       <div class="footer-links">
         <a href="{{ url_for('auth.terms_of_use') }}">Terms of Use</a>
         <a href="{{ url_for('auth.privacy_policy') }}">Privacy Policy</a>
       </div>
     </div>
   </footer>
+
+  <script src="{{ url_for('static', filename='js/theme.js') }}?v={{ cache_version }}"></script>
+  {% if TURNSTILE_ENABLED and TURNSTILE_SITE_KEY %}
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {% endif %}
+  <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      window.themeManager = new ThemeManager();
+
+      document.querySelectorAll('[data-toggle-password]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const input = btn.closest('.input-password-wrap')?.querySelector('input');
+          if (!input) return;
+          const show = input.type === 'password';
+          input.type = show ? 'text' : 'password';
+          btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+          btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+          const eyeOpen = btn.querySelector('.icon-eye');
+          const eyeOff = btn.querySelector('.icon-eye-off');
+          if (eyeOpen && eyeOff) {
+            eyeOpen.style.display = show ? 'none' : 'inline-block';
+            eyeOff.style.display = show ? 'inline-block' : 'none';
+          }
+        });
+      });
+    });
+  </script>
+  {% block additional_js %}{% endblock %}
+  {% block scripts %}{% endblock %}
 </body>
 </html>

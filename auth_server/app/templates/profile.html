@@ -1,232 +1,248 @@
-{% extends "base.html" %}
-
-{% block title %}Profile - {{ BRAND_LOCKUP }}{% endblock %}
-
-{% block containerType %}
-<div class="profile-container">
-{% endblock %}
+{% extends "portal_base.html" %}
+{% block title %}Profile – {{ BRAND_LOCKUP }}{% endblock %}
 
 {% block content %}
-    <!-- Profile Completion Prompt -->
-    {% if user.needs_profile_completion() %}
-    <div class="profile-completion-prompt">
-        <div class="prompt-content">
-            <div class="prompt-icon">
-                <i class="fas fa-user-plus"></i>
-            </div>
-            <div class="prompt-text">
-                <h3>Complete Your Profile</h3>
-                <p>Add some basic information to personalize your experience and help others recognize you across connected applications.</p>
-            </div>
-            <div class="prompt-actions">
-                <a href="{{ url_for('auth.complete_profile') }}" class="btn btn-completion">
-                    <i class="fas fa-arrow-right"></i>
-                    <span>Complete Now</span>
-                </a>
-            </div>
-        </div>
+{% if user.needs_profile_completion() %}
+<div class="alert alert-info" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
+  <div>
+    <strong style="display: block; margin-bottom: 2px;">Complete your profile</strong>
+    <span>Add your name and optional details so connected apps can recognize you.</span>
+  </div>
+  <a href="{{ url_for('auth.complete_profile') }}" class="btn btn-primary btn-sm">Complete Now</a>
+</div>
+{% endif %}
+
+<section class="profile-banner">
+  <div class="profile-identity">
+    <div class="profile-avatar" aria-hidden="true">
+      {{ (user.get_full_name() or user.username)[0]|upper }}
     </div>
-    {% endif %}
-
-    <!-- Header Section -->
-    <div class="profile-header">
-        <div class="profile-avatar">
-            <div class="avatar-icon">
-                <i class="fas fa-user"></i>
-            </div>
-        </div>
-        <div class="profile-info">
-            <h1>{{ user.get_full_name() or user.username }}</h1>
-            <p class="profile-username">@{{ user.username }}</p>
-            {% if user.bio %}
-            <p class="profile-bio">{{ user.bio }}</p>
-            {% endif %}
-        </div>
-        <div class="profile-actions">
-            <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-primary">
-                <i class="fas fa-edit"></i>
-                <span>Edit Profile</span>
-            </a>
-        </div>
+    <div>
+      <h1>{{ user.get_full_name() or user.username }}</h1>
+      <div class="profile-username">@{{ user.username }}</div>
+      {% if user.bio %}
+        <p class="profile-bio">{{ user.bio }}</p>
+      {% endif %}
     </div>
+  </div>
+  <div class="portal-page-actions">
+    <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-primary btn-sm">
+      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Edit Profile</span>
+    </a>
+  </div>
+</section>
 
-    {% if user.passkeys|length == 0 %}
-    <div class="profile-card passkey-cta" id="passkey-quick-setup">
-        <div class="card-header">
-            <div class="card-icon"><i class="fas fa-fingerprint"></i></div>
-            <h2>Add a Passkey (Optional)</h2>
-        </div>
-        <div class="card-content">
-            <p class="small">Secure passwordless sign‑in with a passkey. Add one now, or later from Edit Profile.</p>
-            <div id="passkey-quick-status" class="small muted" style="min-height:18px;"></div>
-            <button type="button" class="btn btn-primary" id="quick-passkey-btn">Add Passkey</button>
-            <button type="button" class="btn btn-secondary" id="quick-passkey-skip" style="margin-left:8px;">Dismiss</button>
-        </div>
+{% if user.passkeys|length == 0 %}
+<div class="v2-card" id="passkey-quick-setup" style="margin-bottom: 20px;">
+  <div class="v2-card-header">
+    <div class="v2-card-header-left">
+      <svg class="icon text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>
+      <h2>Add a Passkey (Optional)</h2>
     </div>
-    {% endif %}
+    <span class="badge badge-neutral">Recommended</span>
+  </div>
+  <div class="v2-card-body">
+    <p class="text-secondary" style="font-size: 14px; margin-bottom: 10px;">Sign in without a password using Face ID, Touch ID, Windows Hello, or a hardware security key.</p>
+    <div id="passkey-quick-status" class="text-muted" style="font-size: 13px; min-height: 18px; margin-bottom: 10px;"></div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="btn btn-primary btn-sm" id="quick-passkey-btn">Add Passkey</button>
+      <button type="button" class="btn btn-outline btn-sm" id="quick-passkey-skip">Dismiss</button>
+    </div>
+  </div>
+</div>
+{% endif %}
 
-    <!-- Profile Details Cards -->
-    <div class="profile-content">
-        <!-- Basic Information -->
-        <div class="profile-card">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-id-card"></i>
-                </div>
-                <h2>Basic Information</h2>
-            </div>
-            <div class="card-content">
-                <div class="info-grid">
-                    <div class="info-item">
-                        <label>First Name</label>
-                        <span>{{ user.first_name or 'Not set' }}</span>
-                    </div>
-                    <div class="info-item">
-                        <label>Last Name</label>
-                        <span>{{ user.last_name or 'Not set' }}</span>
-                    </div>
-                    <div class="info-item">
-                        <label>Display Name</label>
-                        <span>{{ user.display_name or 'Not set' }}</span>
-                    </div>
-                    <div class="info-item">
-                        <label>Email</label>
-                        <span>{{ user.email }}</span>
-                    </div>
-                    {% if user.date_of_birth %}
-                    <div class="info-item">
-                        <label>Date of Birth</label>
-                        <span>{{ user.date_of_birth.strftime('%B %d, %Y') }}</span>
-                    </div>
-                    {% endif %}
-                    {% if user.location %}
-                    <div class="info-item">
-                        <label>Location</label>
-                        <span>{{ user.location }}</span>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
+<div class="portal-grid">
+  <div class="v2-card">
+    <div class="v2-card-header">
+      <div class="v2-card-header-left">
+        <svg class="icon text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <h2>Basic Information</h2>
+      </div>
+    </div>
+    <div class="v2-card-body">
+      <div class="kv-grid">
+        <div class="kv-item">
+          <div class="kv-label">First Name</div>
+          <div class="kv-value">{{ user.first_name or 'Not set' }}</div>
         </div>
-
-        <!-- Contact & Links -->
-        {% if user.website %}
-        <div class="profile-card">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-link"></i>
-                </div>
-                <h2>Links</h2>
-            </div>
-            <div class="card-content">
-                <div class="link-item">
-                    <i class="fas fa-globe"></i>
-                    <a href="{{ user.website }}" target="_blank" rel="noopener noreferrer">
-                        {{ user.website }}
-                        <i class="fas fa-external-link-alt"></i>
-                    </a>
-                </div>
-            </div>
+        <div class="kv-item">
+          <div class="kv-label">Last Name</div>
+          <div class="kv-value">{{ user.last_name or 'Not set' }}</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-label">Display Name</div>
+          <div class="kv-value">{{ user.display_name or 'Not set' }}</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-label">Email</div>
+          <div class="kv-value">{{ user.email }}</div>
+        </div>
+        {% if user.date_of_birth %}
+        <div class="kv-item">
+          <div class="kv-label">Date of Birth</div>
+          <div class="kv-value">{{ user.date_of_birth.strftime('%B %d, %Y') }}</div>
         </div>
         {% endif %}
-
-        <!-- Account Information -->
-        <div class="profile-card">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-shield-alt"></i>
-                </div>
-                <h2>Account Information</h2>
-            </div>
-            <div class="card-content">
-                <div class="info-grid">
-                    <div class="info-item">
-                        <label>Username</label>
-                        <span>{{ user.username }}</span>
-                    </div>
-                    <div class="info-item">
-                        <label>Account Created</label>
-                        <span>{{ user.created_at.strftime('%B %d, %Y') }}</span>
-                    </div>
-                    <div class="info-item">
-                        <label>Email Verified</label>
-                        <span class="status {{ 'verified' if user.is_verified else 'unverified' }}">
-                            <i class="fas {{ 'fa-check-circle' if user.is_verified else 'fa-times-circle' }}"></i>
-                            {{ 'Verified' if user.is_verified else 'Not Verified' }}
-                        </span>
-                    </div>
-                    {% if user.last_login %}
-                    <div class="info-item">
-                        <label>Last Login</label>
-                        <span>{{ user.last_login.strftime('%B %d, %Y at %I:%M %p') }}</span>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
+        {% if user.location %}
+        <div class="kv-item">
+          <div class="kv-label">Location</div>
+          <div class="kv-value">{{ user.location }}</div>
         </div>
-
-        <!-- Quick Actions -->
-        <div class="profile-card">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-cog"></i>
-                </div>
-                <h2>Account Actions</h2>
-            </div>
-            <div class="card-content">
-                <div class="action-buttons">
-                    <a href="{{ url_for('auth.change_password') }}" class="action-btn">
-                        <i class="fas fa-key"></i>
-                        <div>
-                            <strong>Change Password</strong>
-                            <small>Update your account password</small>
-                        </div>
-                    </a>
-                    {% if user.has_mfa_enabled() %}
-                    <a href="{{ url_for('auth.mfa_manage') }}" class="action-btn">
-                        <i class="fas fa-shield-alt"></i>
-                        <div>
-                            <strong>Two-Factor Authentication</strong>
-                            <small>Manage MFA settings and devices</small>
-                        </div>
-                    </a>
-                    {% else %}
-                    <a href="{{ url_for('auth.mfa_setup') }}" class="action-btn highlight">
-                        <i class="fas fa-shield-alt"></i>
-                        <div>
-                            <strong>Enable Two-Factor Auth</strong>
-                            <small>Add extra security to your account</small>
-                        </div>
-                    </a>
-                    {% endif %}
-                    <a href="{{ url_for('auth.sessions_page') }}" class="action-btn">
-                        <i class="fas fa-devices"></i>
-                        <div>
-                            <strong>Manage Sessions</strong>
-                            <small>View and revoke active sessions</small>
-                        </div>
-                    </a>
-                    <a href="{{ url_for('auth.authorizations_page') }}" class="action-btn">
-                        <i class="fas fa-shield-check"></i>
-                        <div>
-                            <strong>App Permissions</strong>
-                            <small>Manage connected applications</small>
-                        </div>
-                    </a>
-                    {% if user.is_admin %}
-                    <a href="{{ url_for('auth.admin_interface') }}" class="action-btn admin-action">
-                        <i class="fas fa-user-shield"></i>
-                        <div>
-                            <strong>Admin Panel</strong>
-                            <small>System administration</small>
-                        </div>
-                    </a>
-                    {% endif %}
-                </div>
-            </div>
+        {% endif %}
+        {% if user.website %}
+        <div class="kv-item" style="grid-column: 1 / -1;">
+          <div class="kv-label">Website</div>
+          <div class="kv-value">
+            <a href="{{ user.website }}" target="_blank" rel="noopener noreferrer">{{ user.website }}</a>
+          </div>
         </div>
+        {% endif %}
+      </div>
     </div>
+  </div>
+
+  <div class="v2-card">
+    <div class="v2-card-header">
+      <div class="v2-card-header-left">
+        <svg class="icon text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <h2>Account Status</h2>
+      </div>
+      {% if user.is_verified %}
+        <span class="badge badge-success">Verified</span>
+      {% else %}
+        <span class="badge badge-danger">Unverified</span>
+      {% endif %}
+    </div>
+    <div class="v2-card-body">
+      <div class="kv-grid">
+        <div class="kv-item">
+          <div class="kv-label">Username</div>
+          <div class="kv-value mono">{{ user.username }}</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-label">Account Created</div>
+          <div class="kv-value">{{ user.created_at.strftime('%b %d, %Y') }}</div>
+        </div>
+        {% if user.last_login %}
+        <div class="kv-item" style="grid-column: 1 / -1;">
+          <div class="kv-label">Last Login</div>
+          <div class="kv-value">{{ user.last_login.strftime('%b %d, %Y at %I:%M %p') }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="v2-card" style="grid-column: 1 / -1;">
+    <div class="v2-card-header">
+      <div class="v2-card-header-left">
+        <svg class="icon text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <h2>Security &amp; Account Actions</h2>
+      </div>
+    </div>
+    <div class="v2-card-body">
+      <div class="portal-action-list">
+        <a href="{{ url_for('auth.change_password') }}" class="portal-action-row">
+          <div class="portal-action-left">
+            <span class="portal-action-icon">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            </span>
+            <div>
+              <strong>Change Password</strong>
+              <small>Update your account password</small>
+            </div>
+          </div>
+          <svg class="icon icon-sm text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+
+        {% if user.has_mfa_enabled() %}
+        <a href="{{ url_for('auth.mfa_manage') }}" class="portal-action-row">
+          <div class="portal-action-left">
+            <span class="portal-action-icon">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+            </span>
+            <div>
+              <strong>Two-Factor Authentication</strong>
+              <small>Manage authenticator app, backup codes, and trusted devices</small>
+            </div>
+          </div>
+          <span class="badge badge-success">Enabled</span>
+        </a>
+        {% else %}
+        <a href="{{ url_for('auth.mfa_setup') }}" class="portal-action-row">
+          <div class="portal-action-left">
+            <span class="portal-action-icon">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+            </span>
+            <div>
+              <strong>Enable Two-Factor Authentication</strong>
+              <small>Protect your account with an authenticator app</small>
+            </div>
+          </div>
+          <span class="badge badge-warning">Off</span>
+        </a>
+        {% endif %}
+
+        <a href="{{ url_for('auth.passkeys_page') }}" class="portal-action-row">
+          <div class="portal-action-left">
+            <span class="portal-action-icon">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>
+            </span>
+            <div>
+              <strong>Passkeys</strong>
+              <small>Manage registered passwordless credentials</small>
+            </div>
+          </div>
+          <span class="badge badge-neutral tabular">{{ user.passkeys|length }}</span>
+        </a>
+
+        <a href="{{ url_for('auth.sessions_page') }}" class="portal-action-row">
+          <div class="portal-action-left">
+            <span class="portal-action-icon">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+            </span>
+            <div>
+              <strong>Manage Sessions</strong>
+              <small>Inspect and revoke active devices</small>
+            </div>
+          </div>
+          <svg class="icon icon-sm text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+
+        <a href="{{ url_for('auth.authorizations_page') }}" class="portal-action-row">
+          <div class="portal-action-left">
+            <span class="portal-action-icon">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <div>
+              <strong>App Permissions</strong>
+              <small>Review and revoke connected OAuth applications</small>
+            </div>
+          </div>
+          <svg class="icon icon-sm text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+
+        {% if user.is_admin %}
+        <a href="{{ url_for('auth.admin_interface') }}" class="portal-action-row">
+          <div class="portal-action-left">
+            <span class="portal-action-icon">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div>
+              <strong>Admin Panel</strong>
+              <small>Security controls, OAuth clients, and announcements</small>
+            </div>
+          </div>
+          <span class="badge badge-brand">Admin</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
 </div>
+{% endblock %}
 
 {% block scripts %}
 {{ super() }}
@@ -295,7 +311,6 @@
                 }
             };
             statusEl.textContent='Verifying...';
-            // Ask for friendly name with suggestion
             let fname = prompt('Optional name for this passkey (e.g. "MacBook Safari", "iPhone TouchID"):', suggested);
             if(fname){ regData.friendly_name = fname.slice(0,60); }
             const verify = await fetch('/api/passkeys/register',{method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(regData)});
@@ -311,468 +326,4 @@
     skipBtn.addEventListener('click', ()=>{ wrap.style.display='none'; });
 })();
 </script>
-{% endblock %}
-
-<style>
-/* Profile Page Styles */
-.profile-container {
-    min-height: 100vh;
-    background: var(--bg-color);
-    padding: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-/* Profile Header */
-.profile-header {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    padding: 32px;
-    margin-bottom: 32px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-[data-theme="dark"] .profile-header {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-.profile-avatar {
-    flex-shrink: 0;
-}
-
-.avatar-icon {
-    width: 100px;
-    height: 100px;
-    background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 40px;
-    box-shadow: 0 8px 20px rgba(21, 115, 71, 0.3);
-}
-
-[data-theme="dark"] .avatar-icon {
-    box-shadow: 0 8px 20px rgba(52, 211, 153, 0.3);
-}
-
-.profile-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.profile-info h1 {
-    font-size: 32px;
-    font-weight: 700;
-    color: var(--text-color);
-    margin: 0 0 8px;
-}
-
-.profile-username {
-    color: var(--secondary-color);
-    font-size: 18px;
-    margin: 0 0 12px;
-    font-weight: 500;
-}
-
-.profile-bio {
-    color: var(--text-color);
-    font-size: 16px;
-    line-height: 1.5;
-    margin: 0;
-}
-
-.profile-actions {
-    flex-shrink: 0;
-}
-
-/* Profile Content */
-.profile-content {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 24px;
-}
-
-.profile-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    transition: all 0.3s ease;
-}
-
-[data-theme="dark"] .profile-card {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-.profile-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-}
-
-[data-theme="dark"] .profile-card:hover {
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-}
-
-/* Card Headers */
-.card-header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 24px 28px 20px;
-    border-bottom: 1px solid var(--border-color);
-    background: linear-gradient(135deg, var(--card-bg) 0%, var(--bg-color) 100%);
-}
-
-.card-icon {
-    width: 40px;
-    height: 40px;
-    background: var(--primary-color);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 16px;
-    flex-shrink: 0;
-}
-
-.card-header h2 {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--text-color);
-    margin: 0;
-}
-
-/* Card Content */
-.card-content {
-    padding: 28px;
-}
-
-.info-grid {
-    display: grid;
-    gap: 20px;
-}
-
-.info-item {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.info-item label {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--secondary-color);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.info-item span {
-    font-size: 16px;
-    color: var(--text-color);
-    font-weight: 500;
-}
-
-/* Status Indicators */
-.status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 600;
-}
-
-.status.verified {
-    color: var(--success-color);
-}
-
-.status.unverified {
-    color: #ef4444;
-}
-
-/* Links */
-.link-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px;
-    background: var(--bg-color);
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-}
-
-.link-item i:first-child {
-    color: var(--primary-color);
-    font-size: 18px;
-}
-
-.link-item a {
-    color: var(--primary-color);
-    text-decoration: none;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.2s ease;
-}
-
-.link-item a:hover {
-    color: var(--primary-hover);
-}
-
-.link-item a i:last-child {
-    font-size: 12px;
-    opacity: 0.7;
-}
-
-/* Action Buttons */
-.action-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.action-btn {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px;
-    background: var(--bg-color);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    text-decoration: none;
-    color: var(--text-color);
-    transition: all 0.2s ease;
-}
-
-.action-btn:hover {
-    background: var(--card-bg);
-    border-color: var(--primary-color);
-    transform: translateY(-1px);
-}
-
-.action-btn i {
-    color: var(--primary-color);
-    font-size: 20px;
-    width: 24px;
-    text-align: center;
-}
-
-.action-btn strong {
-    display: block;
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 4px;
-}
-
-.action-btn small {
-    display: block;
-    color: var(--secondary-color);
-    font-size: 14px;
-}
-
-.admin-action {
-    background: linear-gradient(135deg, rgba(21, 115, 71, 0.1), rgba(52, 211, 153, 0.05));
-    border-color: rgba(21, 115, 71, 0.2);
-}
-
-[data-theme="dark"] .admin-action {
-    background: linear-gradient(135deg, rgba(52, 211, 153, 0.1), rgba(52, 211, 153, 0.05));
-    border-color: rgba(52, 211, 153, 0.2);
-}
-
-.admin-action:hover {
-    border-color: var(--primary-color);
-    background: linear-gradient(135deg, rgba(21, 115, 71, 0.15), rgba(52, 211, 153, 0.1));
-}
-
-/* Buttons */
-.btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    text-decoration: none;
-    justify-content: center;
-}
-
-.btn:hover {
-    transform: translateY(-1px);
-}
-
-.btn-primary {
-    background: var(--primary-color);
-    color: white;
-    box-shadow: 0 2px 8px rgba(21, 115, 71, 0.3);
-}
-
-.btn-primary:hover {
-    background: var(--primary-hover);
-    box-shadow: 0 4px 12px rgba(21, 115, 71, 0.4);
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    .profile-container {
-        padding: 16px;
-    }
-
-    .profile-header {
-        flex-direction: column;
-        text-align: center;
-        gap: 20px;
-        padding: 24px;
-    }
-
-    .avatar-icon {
-        width: 80px;
-        height: 80px;
-        font-size: 32px;
-    }
-
-    .profile-info h1 {
-        font-size: 24px;
-    }
-
-    .profile-content {
-        grid-template-columns: 1fr;
-    }
-
-    .card-content {
-        padding: 20px;
-    }
-
-    .action-btn {
-        padding: 16px;
-    }
-}
-
-@media (max-width: 480px) {
-    .profile-header {
-        padding: 20px;
-    }
-
-    .card-header {
-        padding: 20px 20px 16px;
-    }
-
-    .card-content {
-        padding: 16px;
-    }
-}
-
-/* Reduced motion support */
-@media (prefers-reduced-motion: reduce) {
-    .profile-card,
-    .action-btn,
-    .btn {
-        transition: none;
-    }
-
-    .profile-card:hover,
-    .action-btn:hover,
-    .btn:hover {
-        transform: none;
-    }
-}
-
-/* Profile Completion Prompt Styles */
-.profile-completion-prompt {
-    background: linear-gradient(135deg, var(--info-bg), var(--primary-bg));
-    border: 2px solid var(--primary-color);
-    border-radius: 16px;
-    padding: 24px;
-    margin-bottom: 32px;
-    box-shadow: var(--shadow-lg);
-}
-
-.prompt-content {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.prompt-icon {
-    width: 60px;
-    height: 60px;
-    background: var(--primary-color);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 1.5rem;
-    flex-shrink: 0;
-}
-
-.prompt-text {
-    flex: 1;
-}
-
-.prompt-text h3 {
-    color: var(--text-primary);
-    font-size: 1.4rem;
-    font-weight: 600;
-    margin: 0 0 8px 0;
-}
-
-.prompt-text p {
-    color: var(--text-secondary);
-    margin: 0;
-    line-height: 1.5;
-}
-
-.btn-completion {
-    background: var(--primary-color);
-    color: white;
-    padding: 12px 24px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.3s ease;
-    border: none;
-    cursor: pointer;
-}
-
-.btn-completion:hover {
-    background: var(--primary-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-}
-
-@media (max-width: 768px) {
-    .prompt-content {
-        flex-direction: column;
-        text-align: center;
-        gap: 16px;
-    }
-    
-    .prompt-text {
-        order: 1;
-    }
-    
-    .prompt-actions {
-        order: 2;
-    }
-    
-    .prompt-icon {
-        order: 0;
-    }
-}
-</style>
 {% endblock %}

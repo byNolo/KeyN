@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block page_shell %}
+<header class="portal-header">
+  <div class="portal-nav-inner">
+    <a href="{{ url_for('auth.profile') }}" class="portal-brand" aria-label="{{ BRAND_PRODUCT }} Portal">
+      <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }}" class="logo logo-light">
+      <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" alt="{{ BRAND_PRODUCT }}" class="logo logo-dark">
+      <span class="brand-owner-tag">{{ BRAND_OWNER }}</span>
+    </a>
+
+    {% if current_user.is_authenticated %}
+    <nav class="portal-nav" aria-label="Account navigation">
+      <a href="{{ url_for('auth.profile') }}" class="portal-nav-link {% if request.path.startswith('/profile') %}active{% endif %}">Profile</a>
+      <a href="{{ url_for('auth.mfa_manage') if current_user.has_mfa_enabled() else url_for('auth.mfa_setup') }}" class="portal-nav-link {% if request.path.startswith('/mfa') %}active{% endif %}">Security</a>
+      <a href="{{ url_for('auth.passkeys_page') }}" class="portal-nav-link {% if request.path.startswith('/passkeys') %}active{% endif %}">Passkeys</a>
+      <a href="{{ url_for('auth.sessions_page') }}" class="portal-nav-link {% if request.path.startswith('/sessions') %}active{% endif %}">Sessions</a>
+      <a href="{{ url_for('auth.authorizations_page') }}" class="portal-nav-link {% if request.path.startswith('/authorizations') %}active{% endif %}">Apps</a>
+      {% if current_user.is_admin %}
+      <a href="{{ url_for('auth.admin_interface') }}" class="portal-nav-link admin-tab {% if request.path.startswith('/admin') %}active{% endif %}">Admin</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+
+    <div class="portal-actions">
+      <button type="button" class="theme-toggle" aria-label="Toggle theme"></button>
+      {% if current_user.is_authenticated %}
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-sm">Sign out</a>
+      <button type="button" class="portal-mobile-btn" id="portal-menu-open" aria-label="Open menu" aria-expanded="false" aria-controls="portal-nav-drawer">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>
+      </button>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{% if current_user.is_authenticated %}
+<div class="portal-drawer-backdrop" id="portal-drawer-backdrop"></div>
+<aside class="portal-drawer" id="portal-nav-drawer" aria-label="Portal navigation" aria-hidden="true">
+  <div class="portal-drawer-head">
+    <span class="brand-owner-tag">@{{ current_user.username }}</span>
+    <button type="button" class="btn btn-ghost btn-sm" id="portal-menu-close" aria-label="Close menu">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <a href="{{ url_for('auth.profile') }}" class="portal-nav-link {% if request.path.startswith('/profile') %}active{% endif %}">Profile</a>
+  <a href="{{ url_for('auth.mfa_manage') if current_user.has_mfa_enabled() else url_for('auth.mfa_setup') }}" class="portal-nav-link {% if request.path.startswith('/mfa') %}active{% endif %}">Security &amp; 2FA</a>
+  <a href="{{ url_for('auth.passkeys_page') }}" class="portal-nav-link {% if request.path.startswith('/passkeys') %}active{% endif %}">Passkeys</a>
+  <a href="{{ url_for('auth.sessions_page') }}" class="portal-nav-link {% if request.path.startswith('/sessions') %}active{% endif %}">Sessions</a>
+  <a href="{{ url_for('auth.authorizations_page') }}" class="portal-nav-link {% if request.path.startswith('/authorizations') %}active{% endif %}">Authorized Apps</a>
+  {% if current_user.is_admin %}
+  <a href="{{ url_for('auth.admin_interface') }}" class="portal-nav-link admin-tab {% if request.path.startswith('/admin') %}active{% endif %}">Admin Panel</a>
+  {% endif %}
+  <div class="portal-drawer-footer">
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-block">Sign out</a>
+  </div>
+</aside>
+{% endif %}
+
+<main class="portal-main {% block portal_width %}{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'error' if category in ['error', 'danger'] else ('warning' if category == 'warning' else ('info' if category == 'info' else 'success')) }}" role="alert">
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+
+{% block additional_js %}
+{{ super() }}
+<script>
+  window.addEventListener('DOMContentLoaded', function() {
+    const openBtn = document.getElementById('portal-menu-open');
+    const closeBtn = document.getElementById('portal-menu-close');
+    const drawer = document.getElementById('portal-nav-drawer');
+    const backdrop = document.getElementById('portal-drawer-backdrop');
+    function setDrawer(open) {
+      if (!drawer || !backdrop || !openBtn) return;
+      drawer.classList.toggle('is-open', open);
+      backdrop.classList.toggle('is-open', open);
+      drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+      openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    if (openBtn) openBtn.addEventListener('click', function() { setDrawer(true); });
+    if (closeBtn) closeBtn.addEventListener('click', function() { setDrawer(false); });
+    if (backdrop) backdrop.addEventListener('click', function() { setDrawer(false); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') setDrawer(false);
+    });
+  });
+</script>
+{% endblock %}

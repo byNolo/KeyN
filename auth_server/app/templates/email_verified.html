@@ -1,97 +1,48 @@
 {% extends "base.html" %}
-{% block title %}Email Verified - {{ BRAND_LOCKUP }}{% endblock %}
+{% block title %}Email Verified – {{ BRAND_LOCKUP }}{% endblock %}
+
 {% block content %}
-<div class="status-card verified">
-  <div class="status-icon success">
-    <div class="logo-container">
-      <img src="{{ url_for('static', filename='logos/light-mode-keyn-logo.svg') }}" alt="KeyN Logo" class="logo logo-light">
-      <img src="{{ url_for('static', filename='logos/dark-mode-keyn-logo.svg') }}" alt="KeyN Logo" class="logo logo-dark">
-    </div>
+<div class="auth-header">
+  <div class="status-icon-badge">
+    <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
   </div>
-  <h2 class="verified-title">🎉 Your Email is Verified!</h2>
-  <p class="subtitle">Thank you for verifying your email address.<br>You can now log in and start using {{ BRAND_PRODUCT }} <span class="gradient-text">{{ BRAND_OWNER }}</span>.</p>
-  <div class="info-box verified-info">
-    <ul>
-  <li><strong>Welcome to {{ BRAND_PRODUCT }} <span class="gradient-text">{{ BRAND_OWNER }}</span>!</strong> Your account is now active.</li>
-      <li>Enjoy secure access to all connected apps.</li>
-      <li>If you have any issues, contact support.</li>
-    </ul>
-  </div>
-  <div class="link-container">
-    {% if current_user.is_authenticated %}
-      {% if current_user.needs_profile_completion() %}
-        <a href="{{ url_for('auth.complete_profile') }}" class="btn-primary">Complete Your Profile</a>
-        <a href="{{ url_for('auth.profile') }}" class="btn-secondary">Skip for Now</a>
-      {% else %}
-        <a href="{{ url_for('auth.profile') }}" class="btn-primary">Go to Profile</a>
-      {% endif %}
+  <h1>Email verified</h1>
+  <p class="auth-subtitle">Your email address is confirmed and your {{ BRAND_PRODUCT }} account is active.</p>
+</div>
+
+<div class="info-list-box">
+  <ul>
+    <li>Your account is ready to sign in across connected apps.</li>
+    <li>Add two-factor authentication or a passkey anytime from your profile.</li>
+  </ul>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px;">
+  {% if current_user.is_authenticated %}
+    {% if current_user.needs_profile_completion() %}
+      <a href="{{ url_for('auth.complete_profile') }}" class="btn btn-primary btn-block">Complete your profile</a>
+      <a href="{{ url_for('auth.profile') }}" class="btn btn-outline btn-block">Skip for now</a>
     {% else %}
-      <a href="{{ url_for('auth.login') }}" class="btn-primary">Go to Login</a>
+      <a href="{{ url_for('auth.profile') }}" class="btn btn-primary btn-block">Go to Profile</a>
     {% endif %}
-  </div>
-  <div class="passkey-inline-card" id="passkey-setup" data-visible="true">
-    <h3><i class="fas fa-fingerprint"></i> Add a Passkey (Optional)</h3>
-    <p class="small">Add a passwordless credential now for faster, phishing-resistant sign-ins. You can also do this later from your profile.</p>
-    <div id="passkey-inline-status" class="offer-status" aria-live="polite"></div>
-    <div class="offer-actions">
-      <button type="button" class="btn-primary" id="inline-start-passkey-btn">Add Passkey</button>
-      <button type="button" class="btn-secondary" id="inline-skip-passkey-btn">Skip</button>
-    </div>
+  {% else %}
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-block">Sign in</a>
+  {% endif %}
+</div>
+
+<div class="inline-passkey-offer" id="passkey-setup" data-visible="true">
+  <h3>
+    <svg class="icon icon-sm text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>
+    Add a Passkey (Optional)
+  </h3>
+  <p>Set up passwordless sign-in now, or add one later from your profile.</p>
+  <div id="passkey-inline-status" class="offer-status" aria-live="polite"></div>
+  <div class="offer-actions">
+    <button type="button" class="btn btn-primary btn-sm" id="inline-start-passkey-btn">Add Passkey</button>
+    <button type="button" class="btn btn-outline btn-sm" id="inline-skip-passkey-btn">Skip</button>
   </div>
 </div>
-<style>
-.status-card.verified {
-  background: linear-gradient(135deg, #e0f7fa 0%, #e3ffe6 100%);
-  border: 2px solid #34d399;
-  box-shadow: 0 4px 24px rgba(52, 211, 153, 0.12);
-  padding: 32px 24px;
-  border-radius: 16px;
-  text-align: center;
-}
-.verified-title {
-  color: #059669;
-  font-size: 2rem;
-  margin-top: 16px;
-}
-.verified-info {
-  background: #f0fff4;
-  border-left: 4px solid #34d399;
-  margin: 24px 0;
-  padding: 16px 24px;
-  border-radius: 8px;
-  color: #065f46;
-}
-.btn-primary {
-  background: #059669;
-  color: #fff;
-  padding: 12px 32px;
-  border-radius: 6px;
-  text-decoration: none;
-  font-weight: bold;
-  display: inline-block;
-  margin: 8px;
-  transition: background 0.3s ease;
-}
-.btn-primary:hover {
-  background: #047857;
-}
-.btn-secondary {
-  background: transparent;
-  color: #059669;
-  padding: 12px 32px;
-  border: 2px solid #059669;
-  border-radius: 6px;
-  text-decoration: none;
-  font-weight: bold;
-  display: inline-block;
-  margin: 8px;
-  transition: all 0.3s ease;
-}
-.btn-secondary:hover {
-  background: #059669;
-  color: #fff;
-}
-</style>
+
 <script>
 (function(){
   const container = document.getElementById('passkey-setup');

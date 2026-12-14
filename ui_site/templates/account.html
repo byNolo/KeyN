@@ -1,91 +1,117 @@
 {% extends 'base.html' %}
-{% block title %}Account – KeyN{% endblock %}
+{% block title %}Account – {{ BRAND_LOCKUP }}{% endblock %}
 
 {% block content %}
-<section class="hero compact">
-  <div class="hero-text">
-    <h1>Your Account</h1>
-    {% if keyn_user %}
-  <p class="lead">Welcome back <strong>{{ keyn_user.username }}</strong>. Manage your unified authentication footprint across connected apps with <strong>{{ BRAND_PRODUCT }} <span class="gradient-text">{{ BRAND_OWNER }}</span></strong>.</p>
-    {% else %}
-      <p class="lead">You need to sign in with KeyN to view account details.</p>
-    {% endif %}
-  </div>
-</section>
+<div class="page-head">
+  <h1>Your Account</h1>
+  {% if keyn_user %}
+    <p>Signed in as <strong>{{ keyn_user.username }}</strong>. Manage your security, sessions, and connected apps in the KeyN Auth Portal.</p>
+  {% else %}
+    <p>Sign in with your KeyN account to access profile settings, passkeys, and active sessions.</p>
+  {% endif %}
+</div>
 
 {% if not keyn_user %}
-  <div class="card center" style="max-width:640px; margin:0 auto;">
-    <h2>Sign In Required</h2>
-    <p>Access profile, sessions, and connected applications once authenticated.</p>
-    <a class="btn" href="/login">Login with KeyN</a>
+  <div class="v2-card signed-out-card">
+    <h2>Sign in required</h2>
+    <p>Authenticate with KeyN to view your account status and jump straight to security controls.</p>
+    <a class="btn btn-primary btn-block" href="/login">Sign in with KeyN</a>
   </div>
 {% else %}
-<div class="grid">
-  <div class="card">
-    <h3>Quick Links</h3>
-    <div class="action-grid">
-      <a href="https://auth-keyn.bynolo.ca/profile" class="action-tile">
-        <i class="fas fa-user"></i>
-        <div>
-          <strong>Profile</strong>
-          <small>View your profile</small>
+  <div class="account-layout">
+    <div class="v2-card">
+      <div class="v2-card-header">
+        <div class="v2-card-header-left">
+          <svg class="icon text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          <h2>Auth Portal Quick Links</h2>
         </div>
-      </a>
-      <a href="https://auth-keyn.bynolo.ca/profile/edit" class="action-tile">
-        <i class="fas fa-edit"></i>
-        <div>
-          <strong>Edit Profile</strong>
-          <small>Update details & bio</small>
+        <a href="{{ AUTH_SERVER_URL }}/profile" class="btn btn-outline btn-sm">Open Portal</a>
+      </div>
+      <div class="v2-card-body">
+        <div class="action-grid">
+          <a href="{{ AUTH_SERVER_URL }}/profile" class="action-tile">
+            <span class="action-tile-icon">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <div>
+              <strong>Profile</strong>
+              <small>View account details</small>
+            </div>
+          </a>
+
+          <a href="{{ AUTH_SERVER_URL }}/profile/edit" class="action-tile">
+            <span class="action-tile-icon">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
+            <div>
+              <strong>Edit Profile</strong>
+              <small>Update name, bio &amp; email</small>
+            </div>
+          </a>
+
+          <a href="{{ AUTH_SERVER_URL }}/profile/change-password" class="action-tile">
+            <span class="action-tile-icon">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            </span>
+            <div>
+              <strong>Password</strong>
+              <small>Change account password</small>
+            </div>
+          </a>
+
+          <a href="{{ AUTH_SERVER_URL }}/sessions" class="action-tile">
+            <span class="action-tile-icon">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+            </span>
+            <div>
+              <strong>Sessions</strong>
+              <small>Manage active devices</small>
+            </div>
+          </a>
+
+          <a href="{{ AUTH_SERVER_URL }}/authorizations" class="action-tile">
+            <span class="action-tile-icon">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <div>
+              <strong>Authorized Apps</strong>
+              <small>Review OAuth permissions</small>
+            </div>
+          </a>
+
+          <a href="{{ AUTH_SERVER_URL }}/passkeys" class="action-tile">
+            <span class="action-tile-icon">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>
+            </span>
+            <div>
+              <strong>Passkeys</strong>
+              <small>Manage passwordless keys</small>
+            </div>
+          </a>
         </div>
-      </a>
-      <a href="https://auth-keyn.bynolo.ca/profile/change-password" class="action-tile">
-        <i class="fas fa-key"></i>
-        <div>
-          <strong>Password</strong>
-          <small>Change password</small>
-        </div>
-      </a>
-      <a href="https://auth-keyn.bynolo.ca/sessions" class="action-tile">
-        <i class="fas fa-devices"></i>
-        <div>
-          <strong>Sessions</strong>
-          <small>Manage active sessions</small>
-        </div>
-      </a>
-      <a href="https://auth-keyn.bynolo.ca/authorizations" class="action-tile">
-        <i class="fas fa-shield-check"></i>
-        <div>
-          <strong>Authorized Apps</strong>
-          <small>Review permissions</small>
-        </div>
-      </a>
-  <a href="https://auth-keyn.bynolo.ca/passkeys" class="action-tile">
-        <i class="fas fa-fingerprint"></i>
-        <div>
-          <strong>Passkeys</strong>
-          <small>Add passwordless login</small>
-        </div>
-      </a>
+        <p class="portal-note">All security and identity changes are handled directly on the KeyN Auth Portal.</p>
+      </div>
     </div>
-    <div class="note">Advanced account management occurs on the Auth portal.</div>
-  </div>
 
-  <div class="card">
-    <h3>Status</h3>
-    <ul class="info-list">
-      <li><span>Username</span><strong>{{ keyn_user.username }}</strong></li>
-      <li><span>User ID</span><code>{{ keyn_user.user_id }}</code></li>
-      {% if keyn_user.access_token %}
-      <li><span>Token Cached</span><strong>Yes</strong></li>
-      {% endif %}
-    </ul>
-    <a href="/logout" class="btn btn-outline" style="margin-top:12px;">Logout</a>
+    <div class="v2-card">
+      <div class="v2-card-header">
+        <div class="v2-card-header-left">
+          <span class="status-dot" aria-hidden="true"></span>
+          <h2>Session Status</h2>
+        </div>
+        <span class="badge badge-success">Active</span>
+      </div>
+      <div class="v2-card-body">
+        <ul class="info-list">
+          <li><span>Username</span><strong>{{ keyn_user.username }}</strong></li>
+          <li><span>User ID</span><code class="code-chip tabular">{{ keyn_user.user_id }}</code></li>
+          {% if keyn_user.access_token %}
+          <li><span>Token Cached</span><span class="badge badge-brand">Yes</span></li>
+          {% endif %}
+        </ul>
+        <a href="/logout" class="btn btn-outline btn-block" style="margin-top: 16px;">Sign out</a>
+      </div>
+    </div>
   </div>
-</div>
 {% endif %}
-{% endblock %}
-
-{% block scripts %}
-{{ super() }}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
 {% endblock %}
