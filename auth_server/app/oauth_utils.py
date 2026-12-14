@@ -274,23 +274,17 @@ class AuthorizationManager:
             user_id=user_id,
             client_id=client_id
         ).all()
-        
-        print(f"DEBUG: Found {len(authorizations)} authorization(s) for user {user_id}, client {client_id}")
-        
+
         revoked_count = 0
         for authorization in authorizations:
-            print(f"DEBUG: Authorization ID {authorization.id}, is_active: {authorization.is_active}")
             if authorization.is_active:
                 authorization.is_active = False
                 revoked_count += 1
-                print(f"DEBUG: Revoked authorization ID {authorization.id}")
-        
+
         if revoked_count > 0:
             db.session.commit()
-            print(f"DEBUG: Committed {revoked_count} revocation(s)")
             return True
-        
-        print("DEBUG: No active authorizations found to revoke")
+
         return False
     
     @staticmethod

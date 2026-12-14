@@ -1,9 +1,9 @@
-from flask import Flask
+from flask import Flask, jsonify, render_template, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_mail import Mail
 from flask_cors import CORS
-from flask_wtf.csrf import generate_csrf
+from flask_wtf.csrf import CSRFProtect, CSRFError, generate_csrf
 import sys
 import os
 import time
@@ -15,6 +15,7 @@ from config import Config
 db = SQLAlchemy()
 login_manager = LoginManager()
 mail = Mail()
+csrf = CSRFProtect()
 
 BRAND_PRODUCT = "KeyN"
 BRAND_OWNER = "byNolo"  # stylized: lowercase b, uppercase N
@@ -84,8 +85,8 @@ def create_app():
     # Configure CORS for client apps
     if app.config.get('ALLOWED_ORIGINS'):
         CORS(app, origins=app.config['ALLOWED_ORIGINS'], supports_credentials=True)
-    else:
-        # Development mode - allow all origins with credentials
+    elif os.environ.get('ENVIRONMENT', 'development') != 'production':
+        # Development mode only - allow all origins with credentials
         CORS(app, supports_credentials=True)
 
     # Configure session cookies for SSO
@@ -101,6 +102,21 @@ def create_app():
     login_manager.login_view = 'auth.login'  # Set login view
     login_manager.login_message = "Please log in to access this page."
     mail.init_app(app)
+    csrf.init_app(app)
+
+    @app.errorhandler(CSRFError)
+    def handle_csrf_error(e):
+        if request.is_json or request.path.startswith('/api/') or (
+            request.path.startswith('/admin/') and request.accept_mimetypes.best == 'application/json'
+        ):
+            return jsonify({'error': 'CSRF token missing or invalid'}), 400
+        return render_template(
+            'oauth_error.html',
+            title='Invalid Request',
+            error_code='400',
+            heading='Invalid or Expired Session',
+            message='Your session token expired or failed security verification. Please refresh the page and try again.'
+        ), 400
 
     from .routes import auth_bp
     app.register_blueprint(auth_bp)

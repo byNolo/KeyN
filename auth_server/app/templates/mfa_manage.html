@@ -48,6 +48,7 @@
             </span>
           </div>
           <form method="POST" action="{{ url_for('auth.mfa_revoke_device', device_id=device.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-danger-outline btn-sm">Revoke</button>
           </form>
         </div>
@@ -81,6 +82,7 @@
       <button type="button" class="btn btn-ghost btn-sm" onclick="hideDisableModal()" aria-label="Close">✕</button>
     </div>
     <form method="POST" action="{{ url_for('auth.mfa_disable') }}" id="disable-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="v2-modal-body">
         <p style="margin-bottom: 14px;">Enter your password to confirm disabling two-factor authentication.</p>
         <div class="form-group" style="margin-bottom: 0;">

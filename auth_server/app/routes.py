@@ -2,13 +2,15 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import check_password_hash, generate_password_hash
 from .models import User, RefreshToken, ClientApplication, DataScope, UserAuthorization, PasskeyCredential, MFASecret, MFABackupCode, MFATrustedDevice
-from .forms import LoginForm, RegisterForm, ForgotPasswordForm, ForgotUsernameForm, ProfileForm, ChangePasswordForm, ProfileCompletionForm, ChangeEmailForm
+from .forms import LoginForm, RegisterForm, ForgotPasswordForm, ForgotUsernameForm, ProfileForm, ChangePasswordForm, ProfileCompletionForm, ChangeEmailForm, validate_password_strength
 from flask_wtf import FlaskForm
 from flask_wtf.csrf import validate_csrf
 from wtforms import PasswordField, SubmitField
-from wtforms.validators import DataRequired, EqualTo, ValidationError
+from wtforms.validators import DataRequired, EqualTo, Length, ValidationError
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
-from . import db, login_manager
+from . import db, login_manager, csrf
+import hashlib
+import hmac
 from .security_utils import (
     get_real_ip, generate_device_fingerprint, is_ip_banned, is_device_banned,
     log_login_attempt, is_rate_limited, ban_ip, ban_device, unban_ip, unban_device,
@@ -49,6 +51,31 @@ def _append_query_params(url, params):
     existing = parse_qsl(parts.query, keep_blank_values=True)
     merged = existing + [(k, v) for k, v in params.items() if v is not None]
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(merged), parts.fragment))
+
+
+def _password_fingerprint(password_hash):
+    """Short fingerprint of current password hash to invalidate reset tokens after password change."""
+    return hashlib.sha256((password_hash or '').encode('utf-8')).hexdigest()[:16]
+
+
+def _is_allowed_client_domain(client_domain):
+    """Validate client_domain against configured ALLOWED_REDIRECT_DOMAINS and ALLOWED_ORIGINS."""
+    if not client_domain or not isinstance(client_domain, str):
+        return False
+    parsed = urlsplit(client_domain.strip())
+    if parsed.scheme not in ('http', 'https') or not parsed.netloc:
+        return False
+
+    configured = list(current_app.config.get('ALLOWED_REDIRECT_DOMAINS', []) or []) + list(current_app.config.get('ALLOWED_ORIGINS', []) or [])
+    for entry in configured:
+        entry = (entry or '').strip()
+        if not entry:
+            continue
+        allowed = urlsplit(entry)
+        if allowed.scheme in ('http', 'https') and allowed.netloc:
+            if parsed.scheme == allowed.scheme and parsed.netloc == allowed.netloc:
+                return True
+    return False
 
 
 def get_post_auth_redirect(user, redirect_url=None):
@@ -125,33 +152,23 @@ def login():
             # Update user's last login
             user.last_login = datetime.datetime.utcnow()
             db.session.commit()
-            
-            # Debug: Check user before login
-            print(f"DEBUG: About to login user {user.id} - {user.username}")
-            print(f"DEBUG: User.is_verified = {user.is_verified}")
-            
+
             # Regenerate session to prevent session fixation attacks
             # Store any data we need to preserve
             oauth_redirect = session.get('oauth_redirect_after_login')
-            
+
             # Clear and regenerate session
             session.clear()
-            
+
             # Restore preserved data if any
             if oauth_redirect:
                 session['oauth_redirect_after_login'] = oauth_redirect
-            
+
             login_user(user, remember=True)  # Enable remember me
-            
-            # Debug: Check current_user after login
-            print(f"DEBUG: After login_user - current_user.is_authenticated = {current_user.is_authenticated}")
-            print(f"DEBUG: After login_user - current_user.id = {current_user.id if current_user.is_authenticated else 'Not authenticated'}")
-            
+
             session["token"] = generate_access_token(user.id)
             session["refresh_token"] = generate_refresh_token(user.id)
             session.permanent = True  # Make session permanent
-            
-            print(f"DEBUG: Session after login = {dict(session)}")
             
             # Determine redirect destination (with validation)
             redirect_url = validate_redirect_url(request.args.get("redirect"))
@@ -169,6 +186,7 @@ def login():
     return render_template("login.html", form=form)
 
 @auth_bp.route("/logout", methods=["GET", "POST"])
+@csrf.exempt
 def logout():
     # Check if user is logged in
     if current_user.is_authenticated:
@@ -234,11 +252,7 @@ def validate_token():
 def user_info():
     """Get user info - supports both session-based and token-based auth"""
     user = None
-    
-    # Debug information
-    print(f"DEBUG: current_user.is_authenticated = {current_user.is_authenticated if current_user else 'current_user is None'}")
-    print(f"DEBUG: session contents = {dict(session)}")
-    
+
     # Try session-based authentication first (for same-domain)
     if current_user and current_user.is_authenticated:
         user = current_user
@@ -289,6 +303,7 @@ def generate_refresh_token(user_id):
     return raw_token
 
 @auth_bp.route("/api/refresh-token", methods=["POST"])
+@csrf.exempt
 def refresh_token():
     raw_token = request.json.get("refresh_token") or session.get("refresh_token")
     if not raw_token:
@@ -387,7 +402,10 @@ def forgot_password():
         
         if user:
             serializer = get_serializer()
-            token_payload = {"email": user.email}
+            token_payload = {
+                "email": user.email,
+                "pw_fp": _password_fingerprint(user.password_hash)
+            }
             if redirect_url:
                 token_payload["redirect"] = redirect_url
             token = serializer.dumps(token_payload, salt="password-reset-salt")
@@ -430,21 +448,28 @@ def reset_password(token):
         return "Invalid or expired token."
     if isinstance(token_data, dict):
         email = token_data.get("email")
+        pw_fp = token_data.get("pw_fp")
         redirect_url = validate_redirect_url(token_data.get("redirect"))
     else:
         email = token_data
+        pw_fp = None
         redirect_url = None
     user = User.query.filter_by(email=email).first()
     if not user:
-        return "User not found."
+        return "User not found.", 404
+    if pw_fp is not None and not hmac.compare_digest(pw_fp, _password_fingerprint(user.password_hash)):
+        return "Invalid or expired token.", 400
     class ResetPasswordForm(FlaskForm):
-        password = PasswordField("New Password", validators=[DataRequired()])
+        password = PasswordField("New Password", validators=[DataRequired(), Length(min=8, max=128), validate_password_strength])
         confirm = PasswordField("Confirm Password", validators=[DataRequired(), EqualTo("password")])
         submit = SubmitField("Reset Password")
     form = ResetPasswordForm()
     if form.validate_on_submit():
         user.password_hash = generate_password_hash(form.password.data)
+        user.updated_at = datetime.datetime.utcnow()
+        RefreshToken.query.filter_by(user_id=user.id, revoked=False).update({"revoked": True})
         db.session.commit()
+        audit_logger.info(f"Password reset via token: user_id={user.id}, username={user.username}, sessions_revoked=True")
         flash("Password reset successful. You may now log in.", "success")
         if redirect_url:
             return redirect(url_for("auth.login", redirect=redirect_url))
@@ -909,15 +934,20 @@ def admin_confirm_action(token):
     return render_template('admin_action_complete.html', action=action, result=result_info)
 
 @auth_bp.route("/api/cross-domain-auth", methods=["POST"])
+@csrf.exempt
 @login_required
 def cross_domain_auth():
     """Provide tokens for cross-domain authentication"""
-    data = request.get_json()
-    client_domain = data.get('client_domain')
-    
+    data = request.get_json(silent=True) or {}
+    client_domain = (data.get('client_domain') or '').strip()
+
+    if not _is_allowed_client_domain(client_domain):
+        audit_logger.warning(f"Blocked cross-domain-auth for unauthorized domain: domain={client_domain}, user_id={current_user.id}")
+        return jsonify({'error': 'Unauthorized client domain'}), 403
+
     # Generate a temporary token for the client app
     access_token = generate_access_token(current_user.id)
-    
+
     return jsonify({
         'access_token': access_token,
         'user_id': current_user.id,
@@ -1119,6 +1149,7 @@ def oauth_authorize():
         return redirect(_append_query_params(redirect_uri, params))
 
 @auth_bp.route("/oauth/token", methods=["POST"])
+@csrf.exempt
 def oauth_token():
     """OAuth token endpoint - exchange authorization code for access token"""
     # Security checks - verify IP and device are not banned
@@ -1305,9 +1336,7 @@ def user_authorizations():
 @login_required
 def revoke_authorization(client_id):
     """Revoke authorization for a client"""
-    print(f"DEBUG: Attempting to revoke authorization for user {current_user.id}, client {client_id}")
     success = AuthorizationManager.revoke_authorization(current_user.id, client_id)
-    print(f"DEBUG: Revocation result: {success}")
     if success:
         return jsonify({"message": "Authorization revoked"})
     else:
@@ -1495,12 +1524,17 @@ def change_password():
             flash("Current password is incorrect", "error")
             return render_template("change_password.html", form=form)
         
-        # Update password
+        # Update password and revoke existing refresh tokens across other sessions
         current_user.password_hash = generate_password_hash(form.new_password.data)
         current_user.updated_at = datetime.datetime.utcnow()
+        RefreshToken.query.filter_by(user_id=current_user.id, revoked=False).update({"revoked": True})
         db.session.commit()
-        
-        audit_logger.info(f"Password changed: user_id={current_user.id}, username={current_user.username}")
+
+        # Keep the active browser session usable with a fresh token pair
+        session["token"] = generate_access_token(current_user.id)
+        session["refresh_token"] = generate_refresh_token(current_user.id)
+
+        audit_logger.info(f"Password changed: user_id={current_user.id}, username={current_user.username}, prior_sessions_revoked=True")
         
         flash("Password changed successfully", "success")
         return redirect(url_for("auth.profile"))
@@ -1641,7 +1675,19 @@ def passkeys_debug_challenge():
 
 @auth_bp.route('/api/passkeys/authenticate', methods=['POST'])
 def passkeys_authenticate():
-    data = request.get_json()
+    ip_address = get_real_ip()
+    device_fingerprint = generate_device_fingerprint()
+
+    if is_ip_banned(ip_address):
+        return jsonify({'error': 'Your IP address has been banned'}), 403
+
+    if is_device_banned(device_fingerprint):
+        return jsonify({'error': 'Your device has been banned'}), 403
+
+    if is_rate_limited(ip_address):
+        return jsonify({'error': 'Too many failed login attempts. Please try again later.'}), 429
+
+    data = request.get_json(silent=True) or {}
     challenge = session.get('webauthn_auth_challenge_b64') or session.get('webauthn_auth_challenge')
     if not challenge:
         return jsonify({'error': 'Missing authentication challenge'}), 400
@@ -1651,17 +1697,37 @@ def passkeys_authenticate():
             return jsonify({'error': 'No credential id supplied'}), 400
         cred_model = PasskeyCredential.query.filter_by(credential_id=cred_id).first()
         if not cred_model:
+            log_login_attempt(ip_address, device_fingerprint, 'passkey', False)
             return jsonify({'error': 'Credential not found'}), 404
         user = User.query.get(cred_model.user_id)
+        if not user:
+            return jsonify({'error': 'Credential not found'}), 404
+        expected_uid = session.get('webauthn_auth_user_id')
+        if expected_uid and expected_uid != user.id:
+            log_login_attempt(ip_address, device_fingerprint, user.username, False, user.id)
+            return jsonify({'error': 'Passkey does not match selected user'}), 403
+        if not user.is_verified:
+            log_login_attempt(ip_address, device_fingerprint, user.username, False, user.id)
+            return jsonify({'error': 'Please verify your email first.'}), 403
+
         cred_model, err = pk_finish_authentication(data, challenge, user)
         if err:
+            log_login_attempt(ip_address, device_fingerprint, user.username, False, user.id)
+            audit_logger.warning(f"Passkey auth failed: user_id={user.id}, username={user.username}, ip={ip_address}")
             return jsonify({'error': err}), 400
+
+        log_login_attempt(ip_address, device_fingerprint, user.username, True, user.id)
+        audit_logger.info(f"Passkey auth succeeded: user_id={user.id}, username={user.username}, ip={ip_address}")
+        user.last_login = datetime.datetime.utcnow()
+        db.session.commit()
+
         login_user(user, remember=True)
         session['token'] = generate_access_token(user.id)
         session['refresh_token'] = generate_refresh_token(user.id)
         session.permanent = True
         session.pop('webauthn_auth_challenge', None)
         session.pop('webauthn_auth_challenge_b64', None)
+        session.pop('webauthn_auth_user_id', None)
         redirect_url = validate_redirect_url(data.get('redirect')) if isinstance(data, dict) else None
         return jsonify({
             'success': True,

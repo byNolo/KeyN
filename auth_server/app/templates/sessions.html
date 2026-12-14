@@ -58,6 +58,7 @@
       {% if not session.is_current %}
       <div class="entity-card-foot">
         <form method="POST" action="{{ url_for('auth.revoke_session_ui', session_id=session.id) }}" class="revoke-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="button" class="btn btn-danger-outline btn-sm" onclick="showRevokeModal('{{ session.id }}', this.closest('.session-card').querySelector('.session-device').textContent)">
             Sign Out
           </button>

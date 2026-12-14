@@ -176,11 +176,12 @@ def finish_authentication(data: dict, expected_challenge: str, user: User | None
             return None, str(e)
         return None, 'Invalid passkey data'
 
-    # If user passed, find among their creds; else search globally
+    # If user passed, restrict lookup to their creds; else search globally
+    cred_b64 = b64url_encode(cred_obj.raw_id)
     if user:
-        cred_model = PasskeyCredential.query.filter_by(credential_id=b64url_encode(cred_obj.raw_id)).first()
+        cred_model = PasskeyCredential.query.filter_by(credential_id=cred_b64, user_id=user.id).first()
     else:
-        cred_model = PasskeyCredential.query.filter_by(credential_id=b64url_encode(cred_obj.raw_id)).first()
+        cred_model = PasskeyCredential.query.filter_by(credential_id=cred_b64).first()
 
     if not cred_model:
         return None, 'Unknown credential'

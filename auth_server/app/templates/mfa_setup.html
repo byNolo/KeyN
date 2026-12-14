@@ -70,6 +70,7 @@
     </div>
     <div class="v2-card-body">
       <form method="POST" action="{{ url_for('auth.mfa_setup') }}" style="max-width: 380px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
           <label for="verification_code" class="form-label">6-Digit Authenticator Code</label>
           <input type="text"
