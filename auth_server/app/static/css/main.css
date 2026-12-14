@@ -109,11 +109,14 @@
 }
 
 .passkey-status {
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: 13px;
-  min-height: 18px;
   color: var(--text-secondary);
   text-align: center;
+}
+
+.passkey-status:empty {
+  display: none;
 }
 
 .auth-links {
