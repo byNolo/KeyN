@@ -156,7 +156,7 @@ def create_app():
             # Allow form submissions to same origin, the auth server origin, HTTPS destinations,
             # and localhost for development OAuth callbacks. If you want to restrict this
             # further, replace the origins below with specific production hosts.
-            "form-action 'self' https: http: https://auth-keyn.bynolo.ca http://localhost:3071"
+            "form-action 'self' https: https://auth-keyn.bynolo.ca http://localhost:3071"
         ]
         response.headers['Content-Security-Policy'] = '; '.join(csp_parts)
         
