@@ -1,36 +1,84 @@
 {% extends 'base.html' %}
-{% block title %}Terms of Use – {{ BRAND_LOCKUP }}{% endblock %}
+{% block title %}Terms of Service – {{ BRAND_LOCKUP }}{% endblock %}
 
 {% block content %}
 <article class="prose">
   <div class="prose-header">
-    <h1>Terms of Use</h1>
-    <p class="prose-meta">Last updated: {{ current_year }}</p>
+    <h1>Terms of Service</h1>
+    <p class="prose-meta">Effective: December 14, 2026</p>
   </div>
 
-  <h3>1. Acceptance</h3>
-  <p>By using the {{ BRAND_PRODUCT }} service you agree to these Terms.</p>
+  <div class="prose-summary">
+    <p><strong>Plain-English summary:</strong> {{ BRAND_PRODUCT }} is a unified authentication and identity platform operated by {{ BRAND_OWNER }} in Ontario, Canada. Keep your credentials secure, use the service lawfully, and review scope prompts carefully before authorizing connected applications. Please also read our <a href="/privacy">Privacy Policy</a>.</p>
+  </div>
 
-  <h3>2. Service</h3>
-  <p>{{ BRAND_PRODUCT }} provides unified authentication and identity features for applications in the {{ BRAND_OWNER }} ecosystem.</p>
+  <h2 id="agreement">1. Agreement and Operator</h2>
+  <p>These Terms of Service form an agreement between you and {{ BRAND_OWNER }} (registered business name: BYNOLO), a sole proprietorship registered in Ontario, Canada (&ldquo;byNolo,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;). References to byNolo mean the proprietor carrying on business under that registered name.</p>
+  <p>These Terms govern your access to and use of the {{ BRAND_PRODUCT }} websites, authentication portal, demo client, OAuth and identity APIs, and related support services (collectively, the &ldquo;Service&rdquo;). By creating an account, signing in, authorizing a connected application, or otherwise using {{ BRAND_PRODUCT }}, you agree to these Terms and acknowledge our <a href="/privacy">Privacy Policy</a>. If you do not agree, do not use the Service.</p>
 
-  <h3>3. Your Responsibilities</h3>
+  <h2 id="service">2. The KeyN Service</h2>
+  <p>{{ BRAND_PRODUCT }} provides unified authentication, single sign-on (SSO), WebAuthn passkeys, TOTP multi-factor authentication (MFA), session and device management, and scoped OAuth 2.0 authorization for applications within the {{ BRAND_OWNER }} ecosystem and authorized connected applications. Features may evolve, be updated, or change over time.</p>
+
+  <h2 id="eligibility">3. Eligibility and Minors</h2>
+  <p>You must be at least 13 years old to use {{ BRAND_PRODUCT }}. If you are 13 to 15 years old, you may use {{ BRAND_PRODUCT }} only with informed permission from a parent or legal guardian. From age 16, you may use the Service directly unless the law where you live requires additional consent.</p>
+
+  <h2 id="accounts">4. Accounts, Credentials, and Security</h2>
+  <p>You agree to provide accurate registration information, maintain a valid verified email address, and satisfy applicable password strength requirements. You are responsible for safeguarding your passwords, passkeys, MFA authenticator devices, recovery backup codes, and signed-in sessions, and for all activity conducted through your account.</p>
+  <p>You must not share your account credentials with others or impersonate another person. Notify us promptly at <a href="mailto:support@bynolo.ca">support@bynolo.ca</a> if you suspect unauthorized access or a compromised credential.</p>
+
+  <h2 id="connected-apps">5. Connected Applications and OAuth Authorizations</h2>
+  <p>When you authorize a connected application through {{ BRAND_PRODUCT }}, you grant that application access only to the specific data scopes displayed and approved by you on the authorization prompt. You may revoke an application&rsquo;s access at any time through your {{ BRAND_PRODUCT }} account settings, which stops future access through {{ BRAND_PRODUCT }}; information already received by a connected application remains governed by that application&rsquo;s own terms and privacy policy.</p>
+  <p>If you are an authorized developer or administrator registering an OAuth client application with {{ BRAND_PRODUCT }}, you must:</p>
   <ul>
-    <li>Maintain the confidentiality of your credentials.</li>
-    <li>Report suspicious activity promptly.</li>
-    <li>Use the Service lawfully; no abuse, spam, or disruption.</li>
+    <li>keep your client credentials and administrative confirmation links strictly confidential;</li>
+    <li>request only the data scopes reasonably necessary for your application&rsquo;s stated purpose;</li>
+    <li>present accurate application information and a clear privacy policy to your users;</li>
+    <li>promptly honor revoked authorizations and user deletion requests; and</li>
+    <li>comply with all applicable privacy, security, and data-protection laws.</li>
   </ul>
 
-  <h3>4. Security</h3>
-  <p>We employ passkeys, hashed passwords, scoped tokens, device/session management, and audit logging.</p>
+  <h2 id="acceptable-use">6. Acceptable Use</h2>
+  <p>You must not use {{ BRAND_PRODUCT }} to:</p>
+  <ul>
+    <li>attempt unauthorized access to any account, system, token, or data you are not permitted to access;</li>
+    <li>conduct credential stuffing, password spraying, or brute-force attacks;</li>
+    <li>bypass or interfere with rate limits, human-verification checks, access restrictions, or other security protections;</li>
+    <li>probe, scan, overload, scrape, or disrupt the Service or its underlying infrastructure;</li>
+    <li>reverse engineer, decompile, or disassemble the Service except to the extent permitted by applicable law;</li>
+    <li>send spam, phishing, malicious code, or abusive or deceptive communications; or</li>
+    <li>impersonate another person or entity or violate any applicable law, court order, or third-party right.</li>
+  </ul>
 
-  <h3>5. Suspension</h3>
-  <p>Accounts may be limited or terminated for violations or security risk.</p>
+  <h2 id="content">7. Your Profile Information and Feedback</h2>
+  <p>You retain ownership of the profile information you choose to submit to {{ BRAND_PRODUCT }}. You grant byNolo a non-exclusive, worldwide, royalty-free licence to host, store, process, and transmit that information solely as needed to operate, secure, and support the Service and to fulfill your authorized OAuth disclosures.</p>
+  <p>If you provide feedback or suggestions about {{ BRAND_PRODUCT }}, you permit us to use them to improve the Service without restriction or compensation, without publicly identifying you unless you separately agree. We handle personal information in your profile and feedback under our <a href="/privacy">Privacy Policy</a>.</p>
 
-  <h3>6. Changes</h3>
-  <p>We may update these Terms; material changes may be notified in-app.</p>
+  <h2 id="ownership">8. byNolo Ownership and Licence</h2>
+  <p>{{ BRAND_PRODUCT }}&rsquo;s software, interfaces, documentation, visual identity, logos, and branding are owned by or licensed to byNolo. Subject to your compliance with these Terms, we grant you a limited, revocable, non-exclusive, non-transferable licence to use {{ BRAND_PRODUCT }} for its intended authentication and identity-management purposes. No other rights are granted.</p>
 
-  <h3>7. Contact</h3>
-  <p><a href="mailto:support@bynolo.ca">support@bynolo.ca</a></p>
+  <h2 id="third-parties">9. Third-Party Services</h2>
+  <p>{{ BRAND_PRODUCT }} relies on third-party infrastructure and service providers, including Cloudflare (traffic protection and Turnstile human verification), email delivery providers, Google Fonts, hosting providers, internet carriers, and device or browser authenticator providers (for passkeys and TOTP apps). Their terms and privacy practices may apply, and byNolo does not control their availability, security, or performance.</p>
+
+  <h2 id="fees">10. Fees</h2>
+  <p>{{ BRAND_PRODUCT }} is currently provided free of charge to end users. If paid features are introduced in the future, we will clearly present the price and applicable billing, renewal, cancellation, and refund terms before you incur any charge. These Terms do not authorize any undisclosed charge.</p>
+
+  <h2 id="termination">11. Changes, Suspension, Bans, and Ending Access</h2>
+  <p>We may update, modify, limit, suspend, or discontinue any part of {{ BRAND_PRODUCT }}, or apply rate limits, account suspensions, or access restrictions where reasonably necessary for security, maintenance, legal compliance, misuse, or protection of users. We may invalidate compromised sessions, refresh tokens, or authorization credentials without advance notice.</p>
+  <p>You may stop using {{ BRAND_PRODUCT }} at any time and may request account deletion by emailing <a href="mailto:privacy@bynolo.ca">privacy@bynolo.ca</a> (see our <a href="/privacy#rights">Privacy Policy</a> for details). Sections relating to ownership, disclaimers, limitation of liability, indemnity, and governing law continue to apply after access ends.</p>
+
+  <h2 id="disclaimers">12. Disclaimers</h2>
+  <p>To the fullest extent permitted by law, {{ BRAND_PRODUCT }} is provided &ldquo;as is&rdquo; and &ldquo;as available.&rdquo; We do not warrant uninterrupted uptime, error-free operation, or the continuous availability or conduct of connected third-party applications. Nothing in these Terms excludes any statutory warranty or consumer right that applicable law does not permit us to exclude.</p>
+
+  <h2 id="liability">13. Limitation of Liability and Indemnity</h2>
+  <p>To the fullest extent permitted by law, byNolo will not be liable for any indirect, incidental, special, consequential, exemplary, or punitive damages, or for loss of data, loss of access to third-party applications, or loss of opportunity arising from or relating to your use of {{ BRAND_PRODUCT }}.</p>
+  <p>To the fullest extent permitted by law, our total aggregate liability arising out of or relating to {{ BRAND_PRODUCT }} will not exceed the greater of CAD $100 and the amount you paid us for {{ BRAND_PRODUCT }} during the twelve months before the claim. This limit does not apply where prohibited by law or to liability that cannot lawfully be limited.</p>
+  <p>If you operate a connected application or integrate with {{ BRAND_PRODUCT }}, you agree to indemnify and hold byNolo harmless from third-party claims arising from your breach of these Terms, unlawful use of the Service, or unauthorized collection or handling of user data, except to the extent caused by our own unlawful conduct.</p>
+
+  <h2 id="law">14. Governing Law and General Terms</h2>
+  <p>These Terms are governed by the laws of Ontario and the federal laws of Canada applicable there, without regard to conflict-of-law rules. You retain any mandatory consumer rights and remedies available under applicable law, including any right to bring a claim where you live. Subject to those rights, disputes will be brought in the courts located in Ontario.</p>
+  <p>If any provision of these Terms is found unenforceable, it will be limited only as much as necessary and the remaining provisions will remain in effect. Our failure to enforce any provision is not a waiver. You may not assign or transfer these Terms without our consent; we may transfer them as part of a reorganization or transfer of {{ BRAND_PRODUCT }}. Together with the <a href="/privacy">Privacy Policy</a>, these Terms form the entire agreement between you and byNolo regarding {{ BRAND_PRODUCT }}.</p>
+
+  <h2 id="contact">15. Contact and Updates</h2>
+  <p>Send legal notices and support inquiries to <a href="mailto:support@bynolo.ca">support@bynolo.ca</a>, and privacy inquiries to <a href="mailto:privacy@bynolo.ca">privacy@bynolo.ca</a>. We will post revised Terms with their updated effective date and provide additional notice of material changes. Where applicable law requires your agreement to a change, we will ask for it before the change applies to you.</p>
 </article>
 {% endblock %}

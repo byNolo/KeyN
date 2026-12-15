@@ -15,33 +15,104 @@
   <article class="prose">
     <div class="prose-header">
       <h1>Privacy Policy</h1>
-      <p class="prose-meta">Last updated: {{ current_year }}</p>
+      <p class="prose-meta">Effective: December 14, 2026</p>
     </div>
 
-    <h3>1. Overview</h3>
-    <p>This Privacy Policy explains how {{ BRAND_PRODUCT }} ("we") processes authentication-related data.</p>
-    <h3>2. Data Collected</h3>
+    <div class="prose-summary">
+      <p><strong>Plain-English summary:</strong> {{ BRAND_PRODUCT }} handles account, passkey, multi-factor authentication, session, and security data solely to authenticate you and let you grant or revoke scoped access to connected applications. We do not sell personal information or use it for cross-site advertising. You can also review our <a href="{{ url_for('auth.terms_of_use') }}">Terms of Service</a>.</p>
+    </div>
+
+    <h2 id="who-we-are">1. Who We Are</h2>
+    <p>{{ BRAND_PRODUCT }} is operated by {{ BRAND_OWNER }} (registered business name: BYNOLO), a sole proprietorship registered in Ontario, Canada (&ldquo;byNolo,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;). References to byNolo mean the proprietor carrying on business under that registered name.</p>
+    <p>This Privacy Policy applies to the {{ BRAND_PRODUCT }} authentication portal (<code>auth-keyn.bynolo.ca</code>), web portal (<code>keyn.bynolo.ca</code>), demo client (<code>demo-keyn.bynolo.ca</code>), OAuth and identity APIs, and related email and support services.</p>
+    <p>You can contact byNolo&rsquo;s designated Privacy Officer at <a href="mailto:privacy@bynolo.ca">privacy@bynolo.ca</a> with privacy questions, requests, or complaints.</p>
+
+    <h2 id="information">2. Information We Collect</h2>
+
+    <h4>Account and Profile Information</h4>
+    <p>When you register for a {{ BRAND_PRODUCT }} account, we collect your required username, email address, and password (stored solely as a salted cryptographic hash, never in plain text), along with your email verification status, account creation and update timestamps, and last login timestamp.</p>
+    <p>You may also choose to provide optional profile details, including your first name, last name, display name, bio, personal website URL, free-text location, and date of birth.</p>
+
+    <h4>Passkeys and Multi-Factor Authentication (MFA)</h4>
+    <p>If you enable WebAuthn passkeys, we store the credential ID, public key material, signature counter, authenticator transport hints, any optional friendly label you assign, and creation and last-used timestamps. Biometric or device unlock verification remains entirely on your device; {{ BRAND_PRODUCT }} never receives your private keys or biometric data.</p>
+    <p>If you enable TOTP multi-factor authentication, we store your TOTP secret encrypted at rest, your MFA enabled status and last-used timestamp, and one-time recovery backup codes stored solely as salted cryptographic hashes (along with used status and usage timestamps). If you choose to trust a device during sign-in, we store a trusted-device record containing a derived device identifier, device name, IP address, user agent, trust expiration timestamp, and last-used timestamp.</p>
+
+    <h4>Sessions, Tokens, and Connected Applications</h4>
+    <p>To keep you signed in and manage authorized access, we process strictly necessary authentication and session cookies, request-integrity tokens, short-lived access tokens, and refresh tokens (stored with your IP address, user agent, issue and expiration timestamps, and revocation status).</p>
+    <p>When you connect an application via OAuth, we store authorization records reflecting the connected client application, the specific data scopes you approved, grant and last-used timestamps, and revocation status, as well as temporary single-use authorization codes. For authorized developers or administrators who register client applications, we store the application name, description, website URL, allowed redirect URIs, client credentials, and email-confirmed administrative action tokens.</p>
+
+    <h4>Security, Anti-Abuse, and Operational Logs</h4>
+    <p>To protect accounts and prevent abuse, we log login attempts and rate-limited requests (including sign-in, registration, password reset, and username recovery). These records include your IP address, a derived device identifier based on browser and network characteristics, your user agent string, the attempted username or action type, success or failure status, failure reason, and timestamp.</p>
+    <p>We also maintain access restriction records (such as IP and device bans), security audit logs, and application error and operational logs.</p>
+
+    <h4>Browser Storage and Preferences</h4>
+    <p>Our web interface uses browser storage solely to remember your light or dark theme preference.</p>
+
+    <h4>Communications</h4>
+    <p>We process your email address and username when sending transactional emails (such as email verification, password reset, username reminder, and administrative action confirmation messages) or service announcements, and we retain messages and details you send when you contact support or our Privacy Officer.</p>
+
+    <h2 id="uses">3. How We Use Information</h2>
+    <p>We use the information described above to:</p>
     <ul>
-      <li>Account data: username, email, hashed password, profile fields.</li>
-      <li>Security data: passkey public keys, multi-factor tokens, verification timestamps.</li>
-      <li>Operational data: IP, user agent, session + refresh token metadata for security auditing.</li>
+      <li>create and verify accounts, authenticate sign-ins, maintain active sessions, and operate single sign-on (SSO) and scoped OAuth authorizations;</li>
+      <li>verify email addresses and fulfill account recovery requests (password resets and username reminders);</li>
+      <li>enforce security protections, including passkey and TOTP MFA verification, trusted-device checks, rate limiting, Cloudflare Turnstile human verification, access restrictions, request-integrity validation, redirect URL validation, and security auditing;</li>
+      <li>deliver transactional emails and important service notices; and</li>
+      <li>maintain service reliability, troubleshoot errors, meet legal obligations, and enforce our <a href="{{ url_for('auth.terms_of_use') }}">Terms of Service</a>.</li>
     </ul>
-    <h3>3. Purpose</h3>
-    <p>Data is used exclusively for authentication, security monitoring, fraud prevention, and improving reliability.</p>
-    <h3>4. Storage &amp; Security</h3>
-    <p>Passwords are hashed (never stored in plain text). Passkeys store only public key material. Access is restricted.</p>
-    <h3>5. Cookies</h3>
-    <p>Session cookies are scoped to authentication domains and use secure, httpOnly, and SameSite attributes where supported.</p>
-    <h3>6. Sharing</h3>
-    <p>We do not sell personal data. Limited data may be shared with integrated applications strictly for authentication/authorization flows.</p>
-    <h3>7. Retention</h3>
-    <p>Session + token records may be purged after expiration or security review. Account data persists until deletion request.</p>
-    <h3>8. Your Rights</h3>
-    <p>You may request account deletion or email change. Verification is required to process such requests.</p>
-    <h3>9. Changes</h3>
-    <p>We may update this Policy. Material changes will be communicated via login banner or email.</p>
-    <h3>10. Contact</h3>
-    <p>Questions: <a href="mailto:privacy@bynolo.ca">privacy@bynolo.ca</a></p>
+
+    <h2 id="cookies">4. Cookies and Local Storage</h2>
+    <p>{{ BRAND_PRODUCT }} uses strictly necessary authentication and session cookies with modern security attributes (such as <code>HttpOnly</code> and <code>Secure</code> over HTTPS), along with request-integrity tokens. We also use browser storage strictly to remember your chosen color theme.</p>
+    <p>We do not use advertising cookies or cross-site tracking cookies.</p>
+
+    <h2 id="sharing">5. How We Share and Disclose Information</h2>
+    <h4>Connected Applications</h4>
+    <p>We share your account and profile data with a connected application only when you sign in to or authorize that application, and strictly limited to the specific data scopes you approve. Depending on the scopes you approve, shared fields may include your User ID, username, email address, full name, first name, last name, display name, bio, website URL, location, date of birth, account creation date, and email verification status. Once shared, the connected application handles that information under its own privacy policy and terms.</p>
+
+    <h4>Service Providers and Legal Disclosures</h4>
+    <p>We disclose information only as needed to operate {{ BRAND_PRODUCT }}, follow your authorization directions, protect users and the service, or comply with applicable law. Recipients may include:</p>
+    <ul>
+      <li><strong>Cloudflare</strong> for DNS, traffic protection and reverse-proxy routing, and Cloudflare Turnstile human verification (when enabled, Turnstile evaluates browser and connection signals and receives your IP address and challenge response).</li>
+      <li><strong>Our email delivery (SMTP) provider</strong> to transmit account verification, password reset, username recovery, administrative confirmation, and service announcement emails.</li>
+      <li><strong>Google Fonts</strong> to serve web typography (<code>Plus Jakarta Sans</code> and <code>JetBrains Mono</code>), which may receive your IP address and browser user agent when fonts are requested.</li>
+      <li><strong>Hosting and infrastructure providers</strong> that supply servers, database storage, and backups.</li>
+      <li><strong>Professional advisers, authorities, or a successor operator</strong> where legally required, to protect safety or enforce our rights, or as part of a business reorganization or transfer subject to appropriate safeguards.</li>
+    </ul>
+    <p>We do <strong>not</strong> sell personal information or use it for cross-site or targeted advertising.</p>
+    <p>{{ BRAND_PRODUCT }} does not alter its behavior in response to browser Do Not Track (DNT) signals. Third-party services such as Cloudflare and Google Fonts receive standard request metadata and follow their own privacy practices.</p>
+
+    <h2 id="retention">6. Data Retention</h2>
+    <ul>
+      <li><strong>Account and profile information:</strong> Retained while your account remains active and until you request deletion, subject to legal or security obligations.</li>
+      <li><strong>Ephemeral security artifacts:</strong> Short-lived authorization codes, verification tokens, and access tokens expire automatically after a brief validity window. Sessions, refresh tokens, and trusted-device approvals expire automatically or when you sign out or revoke them.</li>
+      <li><strong>Security and operational logs:</strong> Operational logs are rotated and pruned periodically. Security audit logs, login attempt records, and access restriction records are retained as reasonably necessary for fraud prevention, abuse enforcement, and security auditing. Records of privacy breaches are retained for at least two years after we determine a breach occurred, as required under Canadian federal privacy law (PIPEDA).</li>
+      <li><strong>Backups:</strong> Backup copies may persist temporarily until overwritten or expired on their normal schedule.</li>
+    </ul>
+
+    <h2 id="rights">7. Your Controls and Privacy Rights</h2>
+    <p>You can manage much of your information directly in {{ BRAND_PRODUCT }}:</p>
+    <ul>
+      <li>update or remove optional profile details in <a href="{{ url_for('auth.edit_profile') }}">Edit Profile</a>;</li>
+      <li>review and revoke active refresh-token sessions in <a href="{{ url_for('auth.sessions_page') }}">Active Sessions</a>;</li>
+      <li>review and revoke access for connected applications in <a href="{{ url_for('auth.authorizations_page') }}">Authorized Apps</a>; and</li>
+      <li>add, rename, or remove passkeys in <a href="{{ url_for('auth.passkeys_page') }}">Passkeys</a> and manage TOTP MFA, backup codes, and trusted devices in <a href="{{ url_for('auth.mfa_manage') }}">MFA Management</a>.</li>
+    </ul>
+    <p>To request access to the personal information we hold about you, ask for corrections, withdraw consent (subject to legal or contractual limits), or request deletion of your account, email <a href="mailto:privacy@bynolo.ca">privacy@bynolo.ca</a>. Identity verification is required before we act on account-level requests. Deleting your {{ BRAND_PRODUCT }} account ends future sign-in and authorization through {{ BRAND_PRODUCT }}; data previously shared with connected applications must be managed directly with those applications.</p>
+    <p>For access requests under Canadian federal privacy law (PIPEDA), we generally respond within 30 days and will notify you if a permitted extension is needed. Rights and response times may also vary under applicable local law.</p>
+
+    <h2 id="security">8. Security and Breach Notification</h2>
+    <p>We apply technical and organizational safeguards appropriate to the sensitivity of authentication and identity data, including HTTPS/TLS encryption in transit, salted cryptographic password and backup-code hashing, TOTP secrets encrypted at rest, public-key-only passkey storage, hardened session cookies with modern security attributes, request-integrity protections, security response headers, rate limiting, and audit logging.</p>
+    <p>We notify affected individuals and regulators of privacy breaches when required by law. Keep your password, recovery codes, and signed-in sessions secure, and revoke any sessions or devices you do not recognize. If you suspect unauthorized access to your account, contact <a href="mailto:privacy@bynolo.ca">privacy@bynolo.ca</a> or <a href="mailto:support@bynolo.ca">support@bynolo.ca</a> immediately.</p>
+
+    <h2 id="transfers">9. Processing Outside Canada</h2>
+    <p>{{ BRAND_PRODUCT }} is operated from Ontario, Canada, but certain service providers&mdash;such as Cloudflare, Google Fonts, email delivery, and hosting providers&mdash;may process information in the United States or other jurisdictions. Information processed outside Canada is subject to the laws of those jurisdictions. We select established providers and limit the data transmitted to what each integration requires.</p>
+
+    <h2 id="children">10. Young People</h2>
+    <p>{{ BRAND_PRODUCT }} is not intended for anyone under 13. A person aged 13 to 15 may use {{ BRAND_PRODUCT }} only with informed permission from a parent or legal guardian. People aged 16 and older may use {{ BRAND_PRODUCT }} directly, subject to applicable law. If we learn that personal information from a child under 13 was collected, we will take reasonable steps to delete it.</p>
+
+    <h2 id="changes">11. Changes and Complaints</h2>
+    <p>We may update this Privacy Policy as {{ BRAND_PRODUCT }} evolves. When we make changes, we will post the revised effective date above and provide additional notice (such as a banner on the sign-in portal or an email) for material changes. Where required by law, we will seek fresh consent before applying a materially different use or disclosure.</p>
+    <p>If you have a concern or complaint, please contact byNolo&rsquo;s Privacy Officer at <a href="mailto:privacy@bynolo.ca">privacy@bynolo.ca</a>. You may also contact the <a href="https://www.priv.gc.ca/en/report-a-concern/" target="_blank" rel="noopener noreferrer">Office of the Privacy Commissioner of Canada</a> or the privacy authority that applies where you live.</p>
   </article>
 </main>
 {% endblock %}

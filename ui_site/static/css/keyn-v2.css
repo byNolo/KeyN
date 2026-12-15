@@ -798,6 +798,21 @@ select:focus {
   letter-spacing: 0.05em;
 }
 
+.prose-summary {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.prose-summary p:last-child {
+  margin-bottom: 0;
+}
+
 .prose h2,
 .prose h3 {
   font-size: 15px;
@@ -809,9 +824,30 @@ select:focus {
   margin-bottom: 10px;
 }
 
+.prose h4 {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 18px;
+  margin-bottom: 6px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 .prose p {
   color: var(--text-secondary);
   margin-bottom: 12px;
+}
+
+.prose strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.prose a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .prose ul {
