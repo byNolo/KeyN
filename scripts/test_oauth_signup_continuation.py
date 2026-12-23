@@ -8,6 +8,7 @@ import re
 import sys
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
+import pytest
 
 os.environ["FLASK_SECRET_KEY"] = "test-secret-for-oauth-continuation"
 os.environ["FLASK_MAIL_USERNAME"] = "test@example.com"
@@ -27,6 +28,24 @@ import auth_server.app.routes as routes
 from auth_server.app.models import ClientApplication, User
 from auth_server.app.oauth_utils import ScopeManager
 from auth_server.app.security_utils import validate_redirect_url
+
+
+@pytest.fixture
+def app():
+    app = create_app()
+    app.config.update(TESTING=True, WTF_CSRF_ENABLED=False)
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
+    yield app
+    with app.app_context():
+        db.session.remove()
+        db.drop_all()
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
 
 
 CLIENT_ID = "haW8KUuGwqihxTq0TSVvFRC5-EHTdXZcqCxBast6mGo"
