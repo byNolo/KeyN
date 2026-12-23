@@ -69,9 +69,11 @@ def setup_audit_logging(app):
         app.logger.info('KeyN Auth Server startup')
 
 
-def create_app():
+def create_app(config_overrides=None):
     app = Flask(__name__)
     app.config.from_object(Config)
+    if config_overrides:
+        app.config.update(config_overrides)
     
     # Validate production security settings
     Config.validate_production_security()

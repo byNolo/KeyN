@@ -45,7 +45,7 @@ def start_registration(user: User):
         user_name=user.username,
         user_display_name=user.get_full_name(),
         exclude_credentials=existing_credentials,
-        authenticator_selection=AuthenticatorSelectionCriteria(user_verification='preferred'),
+        authenticator_selection=AuthenticatorSelectionCriteria(user_verification='required'),
         attestation='none'
     )
     return options
@@ -137,7 +137,7 @@ def start_authentication(user: User | None = None):
     options = generate_authentication_options(
         rp_id=get_rp_id(),
         allow_credentials=allow_creds,
-        user_verification='preferred'
+        user_verification='required'
     )
     return options
 
@@ -288,7 +288,7 @@ def serialize_authentication_options(options):
         'publicKey': {
             'challenge': b64url_encode(getattr(options, 'challenge', b'')),
             'timeout': getattr(options, 'timeout', 60000),
-            'userVerification': getattr(options, 'user_verification', 'preferred'),
+            'userVerification': getattr(options, 'user_verification', 'required'),
         }
     }
     rp_id = getattr(options, 'rp_id', None)

@@ -32,14 +32,25 @@ from auth_server.app.security_utils import validate_redirect_url
 
 @pytest.fixture
 def app():
-    app = create_app()
-    app.config.update(TESTING=True, WTF_CSRF_ENABLED=False)
+    app = create_app(
+        config_overrides={
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "TESTING": True,
+            "WTF_CSRF_ENABLED": False,
+            "MAIL_SUPPRESS_SEND": True,
+        }
+    )
     with app.app_context():
+        uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
+        assert uri == "sqlite:///:memory:", f"Refusing to drop_all on non-memory DB: {uri}"
         db.drop_all()
         db.create_all()
+        ScopeManager.initialize_default_scopes()
     yield app
     with app.app_context():
         db.session.remove()
+        uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
+        assert uri == "sqlite:///:memory:", f"Refusing to drop_all on non-memory DB: {uri}"
         db.drop_all()
 
 
@@ -163,10 +174,14 @@ def test_email_verify_profile_and_oauth_resume(app, client):
 
     consent_response = client.get(profile_response.headers["Location"])
     assert_equal(consent_response.status_code, 200, "resumed OAuth request should show consent")
+    consent_html = consent_response.get_data(as_text=True)
+    csrf_match = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', consent_html)
+    assert_true(csrf_match is not None, "OAuth consent form should include CSRF token")
 
     approve_response = client.post(
         "/oauth/authorize",
         data={
+            "csrf_token": csrf_match.group(1),
             "client_id": CLIENT_ID,
             "redirect_uri": REDIRECT_URI,
             "scope": "id,username,email,display_name,is_verified",
@@ -256,16 +271,22 @@ def test_password_reset_preserves_oauth_continuation(app, client):
 
 
 def main():
-    app = create_app()
+    app = create_app(
+        config_overrides={
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "TESTING": True,
+            "WTF_CSRF_ENABLED": False,
+            "MAIL_SUPPRESS_SEND": True,
+        }
+    )
     app.config.update(
-        TESTING=True,
-        WTF_CSRF_ENABLED=False,
-        MAIL_SUPPRESS_SEND=True,
         SERVER_NAME="auth-keyn.bynolo.ca",
         PREFERRED_URL_SCHEME="https",
     )
 
     with app.app_context():
+        uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
+        assert uri == "sqlite:///:memory:", f"Refusing to drop_all on non-memory DB: {uri}"
         db.drop_all()
         db.create_all()
         ScopeManager.initialize_default_scopes()
@@ -276,6 +297,8 @@ def main():
     test_email_verify_profile_and_oauth_resume(app, client)
 
     with app.app_context():
+        uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
+        assert uri == "sqlite:///:memory:", f"Refusing to drop_all on non-memory DB: {uri}"
         db.drop_all()
         db.create_all()
         ScopeManager.initialize_default_scopes()
