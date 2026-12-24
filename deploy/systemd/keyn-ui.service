@@ -1,0 +1,18 @@
+[Unit]
+Description=KeyN UI Site (Gunicorn)
+After=network.target keyn-auth.service
+
+[Service]
+Type=simple
+User=sam
+Group=sam
+WorkingDirectory=/home/sam/KeyN/Dev/KeyN/ui_site
+EnvironmentFile=/home/sam/KeyN/Dev/KeyN/.env
+Environment=HOME=/home/sam
+ExecStart=/home/sam/KeyN/Dev/KeyN/venv/bin/gunicorn --bind 0.0.0.0:6001 --workers 2 --threads 2 --timeout 60 --access-logfile /home/sam/KeyN/Dev/KeyN/logs/ui_site.log --error-logfile /home/sam/KeyN/Dev/KeyN/logs/ui_site.log app:app
+Restart=always
+RestartSec=5
+ProtectHome=false
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+[Unit]
+Description=KeyN OAuth Demo Client (Gunicorn)
+After=network.target keyn-auth.service
+
+[Service]
+Type=simple
+User=sam
+Group=sam
+WorkingDirectory=/home/sam/KeyN/Dev/KeyN/demo_client
+EnvironmentFile=/home/sam/KeyN/Dev/KeyN/.env
+Environment=HOME=/home/sam
+Environment=KEYN_AUTH_SERVER_URL=https://auth-keyn.bynolo.ca
+Environment=KEYN_DEMO_CLIENT_URL=https://demo-keyn.bynolo.ca
+ExecStart=/home/sam/KeyN/Dev/KeyN/venv/bin/gunicorn --bind 0.0.0.0:6002 --workers 1 --threads 2 --timeout 60 --access-logfile /home/sam/KeyN/Dev/KeyN/logs/demo_client.log --error-logfile /home/sam/KeyN/Dev/KeyN/logs/demo_client.log oauth_app:app
+Restart=always
+RestartSec=5
+ProtectHome=false
+
+[Install]
+WantedBy=multi-user.target

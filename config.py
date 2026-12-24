@@ -11,6 +11,7 @@ class Config:
         os.environ.get("ALLOWED_REDIRECT_DOMAINS", "http://localhost:6002,http://localhost:6001")
     ).split(",")
     SECRET_KEY = os.environ.get("FLASK_SECRET_KEY", "fallback-secret")
+    MFA_ENCRYPTION_KEY = os.environ.get("MFA_ENCRYPTION_KEY")
     # PERMANENT_SESSION_LIFETIME = int(os.environ.get("FLASK_PERMANENT_SESSION_LIFETIME", 7 * 24 * 60 * 60))  # Default to 7 days in seconds
 
     # Email (Flask-Mail) configuration
